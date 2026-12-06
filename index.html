@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AeroBoard 2010</title>
+<title>AeroBoard 2011</title>
 <style>
   :root {
     --glass-bg: rgba(255, 255, 255, 0.22);
@@ -105,9 +105,14 @@
     box-shadow: 0 0 12px rgba(0, 210, 255, 0.7);
   }
 
+  .aero-btn.active-mode {
+    background: linear-gradient(180deg, rgba(0,255,200,0.75) 0%, rgba(0,160,180,0.45) 100%);
+    box-shadow: 0 0 10px rgba(0, 255, 210, 0.8);
+  }
+
   .aero-btn.danger {
     background: linear-gradient(180deg, rgba(255,120,120,0.7) 0%, rgba(200,30,30,0.4) 100%);
-    padding: 3px 8px;
+    padding: 4px 10px;
     font-size: 11px;
   }
 
@@ -174,7 +179,7 @@
     display: none;
     width: 100%;
     max-width: 900px;
-    margin-bottom: 180px;
+    margin-bottom: 210px;
   }
 
   .customizer-bar {
@@ -198,7 +203,7 @@
     padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
   }
 
   .post-form {
@@ -213,7 +218,28 @@
 
   .post-form textarea {
     resize: vertical;
-    min-height: 80px;
+    min-height: 75px;
+  }
+
+  .chat-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .chat-filter-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .chat-limit-note {
+    font-size: 12px;
+    opacity: 0.9;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
   }
 
   .mod-alert {
@@ -292,7 +318,7 @@
     position: fixed;
     bottom: 20px;
     right: 20px;
-    width: 300px;
+    width: 315px;
     z-index: 20;
   }
 
@@ -320,11 +346,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
   }
 
   .player-controls .aero-btn {
-    padding: 5px 8px;
+    padding: 5px 7px;
     font-size: 12px;
     flex: 1;
   }
@@ -381,7 +407,7 @@
 
 <div id="forum-screen" class="aero-window">
   <div class="title-bar">
-    <span>AeroBoard v3.1 Cloud — Стена (<span id="current-user-display"></span>)</span>
+    <span>AeroBoard v3.3 Cloud — Стена (<span id="current-user-display"></span>)</span>
     <div class="win-controls">
       <div class="win-btn"></div>
       <div class="win-btn"></div>
@@ -419,9 +445,15 @@
     <div class="post-form">
       <textarea id="post-textarea" class="aero-input" placeholder="Напишите сообщение на стену..."></textarea>
       <div id="mod-alert" class="mod-alert"></div>
-      <div style="display: flex; justify-content: flex-end;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <span class="chat-limit-note" id="posts-counter">Сообщений: 0 / 10</span>
         <button class="aero-btn" onclick="addPost()">Отправить сообщение</button>
       </div>
+    </div>
+
+    <div class="chat-toolbar">
+      <input type="text" id="chat-filter-input" class="aero-input chat-filter-input" placeholder="Фильтр по тексту или автору..." oninput="renderPosts()">
+      <button class="aero-btn danger" id="clear-chat-btn" style="display: none;" onclick="clearAllPosts()">Очистить чат</button>
     </div>
 
     <div class="posts-list" id="posts-container">Загрузка сообщений из БД...</div>
@@ -439,9 +471,11 @@
     <div class="track-info" id="track-title">01. Frutiger Chillwave.mp3</div>
     <audio id="audio-player"></audio>
     <div class="player-controls">
-      <button class="aero-btn" onclick="prevTrack()">⏮</button>
-      <button class="aero-btn" id="play-btn" onclick="togglePlay()">▶ Play</button>
-      <button class="aero-btn" onclick="nextTrack()">⏭</button>
+      <button class="aero-btn" onclick="prevTrack()" title="Назад">⏮</button>
+      <button class="aero-btn" id="play-btn" onclick="togglePlay()">▶</button>
+      <button class="aero-btn" onclick="nextTrack()" title="Вперёд">⏭</button>
+      <button class="aero-btn" id="repeat-btn" onclick="toggleRepeat()" title="Повтор трека">🔁</button>
+      <button class="aero-btn danger" onclick="removeCurrentTrack()" title="Удалить трек из списка">🗑</button>
     </div>
     <div class="add-music-row">
       <input type="file" id="local-audio-input" accept="audio/*" multiple style="display: none;" onchange="handleLocalAudio(event)">
@@ -457,15 +491,14 @@
 
 <script>
   const DB_URL = 'https://aeroboard2010-default-rtdb.europe-west1.firebasedatabase.app';
+  const MAX_POSTS = 10;
 
   let authMode = 'login';
   let currentUser = JSON.parse(localStorage.getItem('aero_current_user')) || null;
   let posts = [];
   let pollInterval = null;
 
-  // Фильтр запрещённых на Twitch тем/слов (RU + EN), без блокировки обычного мата
   const twitchBlockedPatterns = [
-    // EN slurs / hate / self-harm / violence / doxxing
     /\bn+i+g+g*(?:a|er|ah|e|u)+\b/i,
     /\bf+a+g+(?:g+o+t+|s)?\b/i,
     /\br+e+t+a+r+d+(?:s|ed)?\b/i,
@@ -481,7 +514,6 @@
     /\bspic\b/i,
     /\btr+a+n+n+y+\b/i,
 
-    // RU slurs / hate / self-harm / violence / doxxing
     /\bн+и+г+е+р+\b/i,
     /\bч+у+р+к+(?:а|и|е|ой|у)\b/i,
     /\bх+а+ч+(?:и|а|у|ем)\b/i,
@@ -616,6 +648,7 @@
       document.getElementById('forum-screen').style.display = 'block';
       const userLabel = currentUser.isAdmin ? `${currentUser.username} [ADMIN]` : currentUser.username;
       document.getElementById('current-user-display').textContent = userLabel;
+      document.getElementById('clear-chat-btn').style.display = currentUser.isAdmin ? 'inline-block' : 'none';
       loadPostsFromDb();
       if (!pollInterval) {
         pollInterval = setInterval(loadPostsFromDb, 4000);
@@ -638,6 +671,13 @@
     checkAuth();
   }
 
+  async function trimOldPostsIfNeeded() {
+    if (posts.length <= MAX_POSTS) return;
+    const oldestPosts = posts.slice(MAX_POSTS);
+    await Promise.all(oldestPosts.map(p => dbDelete(`posts/${p.id}`)));
+    posts = posts.slice(0, MAX_POSTS);
+  }
+
   async function loadPostsFromDb() {
     try {
       const raw = await dbGet('posts');
@@ -648,6 +688,7 @@
           .map(([id, item]) => ({ id, ...item }))
           .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       }
+      await trimOldPostsIfNeeded();
       renderPosts();
     } catch (err) {
       console.error(err);
@@ -656,14 +697,29 @@
 
   function renderPosts() {
     const container = document.getElementById('posts-container');
+    const counterEl = document.getElementById('posts-counter');
+    const query = (document.getElementById('chat-filter-input')?.value || '').trim().toLowerCase();
     container.innerHTML = '';
 
-    if (posts.length === 0) {
-      container.innerHTML = '<div class="post-card">Сообщений пока нет. Напишите первым!</div>';
+    if (counterEl) {
+      counterEl.textContent = `Сообщений: ${posts.length} / ${MAX_POSTS}`;
+    }
+
+    const filtered = query
+      ? posts.filter(p =>
+          String(p.text || '').toLowerCase().includes(query) ||
+          String(p.author || '').toLowerCase().includes(query)
+        )
+      : posts;
+
+    if (filtered.length === 0) {
+      container.innerHTML = query
+        ? '<div class="post-card">По запросу ничего не найдено.</div>'
+        : '<div class="post-card">Сообщений пока нет. Напишите первым!</div>';
       return;
     }
 
-    posts.forEach(p => {
+    filtered.forEach(p => {
       const card = document.createElement('div');
       card.className = 'post-card';
       const badge = p.isAdmin ? '<span class="admin-badge">Admin</span>' : '';
@@ -736,6 +792,17 @@
       await loadPostsFromDb();
     } catch (err) {
       alert('Ошибка удаления поста.');
+    }
+  }
+
+  async function clearAllPosts() {
+    if (!currentUser || !currentUser.isAdmin) return;
+    if (!confirm('Удалить вообще все сообщения из чата?')) return;
+    try {
+      await dbDelete('posts');
+      await loadPostsFromDb();
+    } catch (err) {
+      alert('Ошибка очистки чата.');
     }
   }
 
@@ -837,48 +904,78 @@
   initParticles();
   animateParticles();
 
-  const savedCustomUrls = JSON.parse(localStorage.getItem('aero_custom_tracks')) || [];
+  localStorage.removeItem('aero_custom_tracks');
 
   const playlist = [
     { title: '01. Frutiger Chillwave.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
     { title: '02. Windows 7 Nostalgia.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
-    { title: '03. Crystal Horizon.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
-    ...savedCustomUrls
+    { title: '03. Crystal Horizon.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
   ];
 
   let currentTrackIndex = 0;
+  let isRepeat = false;
   const audio = document.getElementById('audio-player');
   const playBtn = document.getElementById('play-btn');
+  const repeatBtn = document.getElementById('repeat-btn');
   const trackTitle = document.getElementById('track-title');
 
   function loadTrack(index) {
-    if (!playlist[index]) return;
-    audio.src = playlist[index].src;
-    trackTitle.textContent = playlist[index].title;
+    if (!playlist.length) {
+      audio.removeAttribute('src');
+      trackTitle.textContent = 'Плейлист пуст';
+      playBtn.textContent = '▶';
+      return;
+    }
+    currentTrackIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+    audio.src = playlist[currentTrackIndex].src;
+    trackTitle.textContent = playlist[currentTrackIndex].title;
   }
 
   function togglePlay() {
+    if (!playlist.length) return;
     if (audio.paused) {
       audio.play();
-      playBtn.textContent = '⏸ Pause';
+      playBtn.textContent = '⏸';
     } else {
       audio.pause();
-      playBtn.textContent = '▶ Play';
+      playBtn.textContent = '▶';
     }
   }
 
   function nextTrack() {
-    currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
-    loadTrack(currentTrackIndex);
+    if (!playlist.length) return;
+    loadTrack(currentTrackIndex + 1);
     audio.play();
-    playBtn.textContent = '⏸ Pause';
+    playBtn.textContent = '⏸';
   }
 
   function prevTrack() {
-    currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
-    loadTrack(currentTrackIndex);
+    if (!playlist.length) return;
+    loadTrack(currentTrackIndex - 1);
     audio.play();
-    playBtn.textContent = '⏸ Pause';
+    playBtn.textContent = '⏸';
+  }
+
+  function toggleRepeat() {
+    isRepeat = !isRepeat;
+    audio.loop = isRepeat;
+    repeatBtn.classList.toggle('active-mode', isRepeat);
+  }
+
+  function removeCurrentTrack() {
+    if (!playlist.length) return;
+    const wasPlaying = !audio.paused;
+    playlist.splice(currentTrackIndex, 1);
+    if (!playlist.length) {
+      audio.pause();
+      loadTrack(0);
+      return;
+    }
+    loadTrack(currentTrackIndex);
+    if (wasPlaying) {
+      audio.play();
+      playBtn.textContent = '⏸';
+    }
   }
 
   function setVolume(val) {
@@ -895,10 +992,9 @@
       playlist.push({ title: `♪ ${file.name}`, src: blobUrl });
     });
 
-    currentTrackIndex = firstNewIndex;
-    loadTrack(currentTrackIndex);
+    loadTrack(firstNewIndex);
     audio.play();
-    playBtn.textContent = '⏸ Pause';
+    playBtn.textContent = '⏸';
     event.target.value = '';
   }
 
@@ -909,20 +1005,16 @@
     const nameInput = prompt('Название трека (можно оставить пустым):', 'Custom Track');
     const title = `♪ ${(nameInput && nameInput.trim()) || cleanUrl.split('/').pop() || 'Custom Track'}`;
 
-    const newTrack = { title, src: cleanUrl };
-    playlist.push(newTrack);
-
-    const stored = JSON.parse(localStorage.getItem('aero_custom_tracks')) || [];
-    stored.push(newTrack);
-    localStorage.setItem('aero_custom_tracks', JSON.stringify(stored));
-
-    currentTrackIndex = playlist.length - 1;
-    loadTrack(currentTrackIndex);
+    playlist.push({ title, src: cleanUrl });
+    loadTrack(playlist.length - 1);
     audio.play();
-    playBtn.textContent = '⏸ Pause';
+    playBtn.textContent = '⏸';
   }
 
-  audio.addEventListener('ended', nextTrack);
+  audio.addEventListener('ended', () => {
+    if (!isRepeat) nextTrack();
+  });
+
   loadTrack(currentTrackIndex);
   audio.volume = 0.5;
 
