@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AeroBoard 2011</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237df9ff'/%3E%3Cstop offset='50%25' stop-color='%230072ff'/%3E%3Cstop offset='100%25' stop-color='%23002b80'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)' stroke='%23ffffff' stroke-width='3'/%3E%3Crect x='8' y='7' width='48' height='22' rx='9' fill='url(%23s)'/%3E%3Ccircle cx='32' cy='35' r='13' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='35' r='4' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
   :root {
     --glass-bg: rgba(255, 255, 255, 0.22);
@@ -29,9 +30,11 @@
     color: var(--text-main);
     overflow-x: hidden;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     padding: 20px;
+    gap: 16px;
   }
 
   #particle-canvas {
@@ -62,25 +65,39 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.4);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     font-weight: bold;
     font-size: 14px;
   }
 
+  .title-bar span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .win-controls {
     display: flex;
     gap: 6px;
+    flex-shrink: 0;
   }
 
   .win-btn {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     border-radius: 4px;
     border: 1px solid rgba(255,255,255,0.7);
     background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.1));
     box-shadow: 0 1px 2px rgba(0,0,0,0.3);
     cursor: pointer;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .win-btn.close {
@@ -179,7 +196,6 @@
     display: none;
     width: 100%;
     max-width: 900px;
-    margin-bottom: 210px;
   }
 
   .customizer-bar {
@@ -197,6 +213,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
   }
 
   .forum-content {
@@ -281,6 +298,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     font-size: 12px;
     margin-bottom: 6px;
     padding-bottom: 4px;
@@ -322,6 +340,10 @@
     z-index: 20;
   }
 
+  #music-widget.minimized .player-body {
+    display: none;
+  }
+
   .player-body {
     padding: 12px;
     display: flex;
@@ -350,7 +372,7 @@
   }
 
   .player-controls .aero-btn {
-    padding: 5px 7px;
+    padding: 6px 7px;
     font-size: 12px;
     flex: 1;
   }
@@ -362,8 +384,8 @@
   }
 
   .add-music-row .aero-btn {
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 6px 10px;
+    font-size: 12px;
     flex: 1;
   }
 
@@ -377,6 +399,49 @@
   input[type="range"] {
     flex: 1;
     cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    body {
+      padding: 10px;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    #music-widget {
+      position: static;
+      width: 100%;
+      max-width: 900px;
+      order: 3;
+    }
+
+    #forum-screen {
+      order: 2;
+    }
+
+    #auth-screen {
+      order: 1;
+      margin-top: 20px;
+    }
+
+    .forum-content {
+      padding: 12px;
+    }
+
+    .customizer-bar {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .customizer-group .aero-input {
+      width: 100% !important;
+      flex: 1;
+    }
+
+    .player-controls .aero-btn {
+      padding: 8px 6px;
+      font-size: 13px;
+    }
   }
 </style>
 </head>
@@ -407,11 +472,9 @@
 
 <div id="forum-screen" class="aero-window">
   <div class="title-bar">
-    <span>AeroBoard v3.3 Cloud — Стена (<span id="current-user-display"></span>)</span>
+    <span>AeroBoard v3.5 Cloud — Стена (<span id="current-user-display"></span>)</span>
     <div class="win-controls">
-      <div class="win-btn"></div>
-      <div class="win-btn"></div>
-      <div class="win-btn close" onclick="logout()" title="Выйти из аккаунта"></div>
+      <button class="win-btn close" onclick="logout()" title="Выйти из аккаунта">✕</button>
     </div>
   </div>
 
@@ -445,7 +508,7 @@
     <div class="post-form">
       <textarea id="post-textarea" class="aero-input" placeholder="Напишите сообщение на стену..."></textarea>
       <div id="mod-alert" class="mod-alert"></div>
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
         <span class="chat-limit-note" id="posts-counter">Сообщений: 0 / 10</span>
         <button class="aero-btn" onclick="addPost()">Отправить сообщение</button>
       </div>
@@ -462,13 +525,13 @@
 
 <div id="music-widget" class="aero-window">
   <div class="title-bar">
-    <span>AeroAmp Player</span>
+    <span>AeroAmp MP3</span>
     <div class="win-controls">
-      <div class="win-btn"></div>
+      <button class="win-btn" id="min-player-btn" onclick="toggleMinimizePlayer()" title="Свернуть/развернуть плеер">—</button>
     </div>
   </div>
   <div class="player-body">
-    <div class="track-info" id="track-title">01. Frutiger Chillwave.mp3</div>
+    <div class="track-info" id="track-title">MP3 не выбран</div>
     <audio id="audio-player"></audio>
     <div class="player-controls">
       <button class="aero-btn" onclick="prevTrack()" title="Назад">⏮</button>
@@ -478,9 +541,8 @@
       <button class="aero-btn danger" onclick="removeCurrentTrack()" title="Удалить трек из списка">🗑</button>
     </div>
     <div class="add-music-row">
-      <input type="file" id="local-audio-input" accept="audio/*" multiple style="display: none;" onchange="handleLocalAudio(event)">
-      <button class="aero-btn" onclick="document.getElementById('local-audio-input').click()">+ Файл</button>
-      <button class="aero-btn" onclick="addAudioFromUrl()">+ URL</button>
+      <input type="file" id="local-audio-input" accept=".mp3,audio/mpeg" multiple style="display: none;" onchange="handleLocalAudio(event)">
+      <button class="aero-btn" onclick="document.getElementById('local-audio-input').click()">+ Добавить MP3</button>
     </div>
     <div class="volume-row">
       <span>Vol:</span>
@@ -906,23 +968,25 @@
 
   localStorage.removeItem('aero_custom_tracks');
 
-  const playlist = [
-    { title: '01. Frutiger Chillwave.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
-    { title: '02. Windows 7 Nostalgia.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
-    { title: '03. Crystal Horizon.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
-  ];
-
+  const playlist = [];
   let currentTrackIndex = 0;
   let isRepeat = false;
   const audio = document.getElementById('audio-player');
   const playBtn = document.getElementById('play-btn');
   const repeatBtn = document.getElementById('repeat-btn');
   const trackTitle = document.getElementById('track-title');
+  const musicWidget = document.getElementById('music-widget');
+  const minPlayerBtn = document.getElementById('min-player-btn');
+
+  function toggleMinimizePlayer() {
+    musicWidget.classList.toggle('minimized');
+    minPlayerBtn.textContent = musicWidget.classList.contains('minimized') ? '□' : '—';
+  }
 
   function loadTrack(index) {
     if (!playlist.length) {
       audio.removeAttribute('src');
-      trackTitle.textContent = 'Плейлист пуст';
+      trackTitle.textContent = 'MP3 не выбран';
       playBtn.textContent = '▶';
       return;
     }
@@ -964,6 +1028,10 @@
 
   function removeCurrentTrack() {
     if (!playlist.length) return;
+    const removed = playlist[currentTrackIndex];
+    if (removed && removed.src && removed.src.startsWith('blob:')) {
+      URL.revokeObjectURL(removed.src);
+    }
     const wasPlaying = !audio.paused;
     playlist.splice(currentTrackIndex, 1);
     if (!playlist.length) {
@@ -998,19 +1066,6 @@
     event.target.value = '';
   }
 
-  function addAudioFromUrl() {
-    const url = prompt('Вставьте прямую ссылку на аудиофайл (.mp3, .ogg, .wav):');
-    if (!url || !url.trim()) return;
-    const cleanUrl = url.trim();
-    const nameInput = prompt('Название трека (можно оставить пустым):', 'Custom Track');
-    const title = `♪ ${(nameInput && nameInput.trim()) || cleanUrl.split('/').pop() || 'Custom Track'}`;
-
-    playlist.push({ title, src: cleanUrl });
-    loadTrack(playlist.length - 1);
-    audio.play();
-    playBtn.textContent = '⏸';
-  }
-
   audio.addEventListener('ended', () => {
     if (!isRepeat) nextTrack();
   });
@@ -1023,4 +1078,3 @@
 </script>
 </body>
 </html>
-
