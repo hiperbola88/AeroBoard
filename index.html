@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroBoard 2011</title>
+<style>
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.55);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 20, 60, 0.35);
+    --accent: #00d2ff;
+    --text-main: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-main);
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  #particle-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .aero-window {
+    position: relative;
+    z-index: 10;
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    box-shadow: var(--glass-shadow), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    overflow: hidden;
+  }
+
+  .title-bar {
+    background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.15) 50%, rgba(0,0,0,0.05) 51%, rgba(255,255,255,0.2) 100%);
+    padding: 8px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+  .win-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .win-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.7);
+    background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.1));
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    cursor: pointer;
+  }
+
+  .win-btn.close {
+    background: linear-gradient(180deg, #ff7b7b, #d92626);
+  }
+
+  .aero-btn {
+    background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.2) 50%, rgba(0,0,0,0.1) 51%, rgba(255,255,255,0.3) 100%);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 6px;
+    padding: 8px 16px;
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: all 0.2s;
+  }
+
+  .aero-btn:hover {
+    background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(0,210,255,0.4) 50%, rgba(0,150,255,0.4) 51%, rgba(255,255,255,0.5) 100%);
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.7);
+  }
+
+  .aero-btn.danger {
+    background: linear-gradient(180deg, rgba(255,120,120,0.7) 0%, rgba(200,30,30,0.4) 100%);
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .aero-btn.danger:hover {
+    box-shadow: 0 0 10px rgba(255, 50, 50, 0.8);
+  }
+
+  .aero-input, .aero-select {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(0, 80, 160, 0.5);
+    border-radius: 5px;
+    padding: 8px 10px;
+    color: #111;
+    font-size: 14px;
+    outline: none;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  .aero-input:focus {
+    border-color: #00d2ff;
+    box-shadow: 0 0 8px rgba(0, 210, 255, 0.8), inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  #auth-screen {
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .auth-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255,255,255,0.4);
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(0,0,0,0.15);
+    font-size: 13px;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+
+  .auth-tab.active {
+    background: rgba(255,255,255,0.25);
+    box-shadow: inset 0 -2px 0 #00d2ff;
+  }
+
+  .auth-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .auth-body p {
+    font-size: 13px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  #forum-screen {
+    display: none;
+    width: 100%;
+    max-width: 900px;
+    margin-bottom: 180px;
+  }
+
+  .customizer-bar {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 10px 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    font-size: 13px;
+  }
+
+  .customizer-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .forum-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .post-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: rgba(255,255,255,0.15);
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+
+  .post-form textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .mod-alert {
+    color: #ffd1d1;
+    background: rgba(180, 0, 0, 0.35);
+    border: 1px solid rgba(255, 130, 130, 0.6);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    display: none;
+  }
+
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 450px;
+    overflow-y: auto;
+    padding-right: 5px;
+  }
+
+  .posts-list::-webkit-scrollbar {
+    width: 8px;
+  }
+  .posts-list::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.5);
+    border-radius: 4px;
+  }
+
+  .post-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.15) 100%);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 8px;
+    padding: 12px 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  .post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.25);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .post-author {
+    font-weight: bold;
+    color: #fff;
+  }
+
+  .admin-badge {
+    background: linear-gradient(180deg, #ff416c, #ff4b2b);
+    border: 1px solid #fff;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    margin-left: 6px;
+    text-transform: uppercase;
+  }
+
+  .post-date {
+    opacity: 0.85;
+  }
+
+  .post-text {
+    font-size: 14px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  #music-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 300px;
+    z-index: 20;
+  }
+
+  .player-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .track-info {
+    background: rgba(0, 20, 40, 0.5);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #7df9ff;
+    text-shadow: 0 0 5px #00d2ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .player-controls .aero-btn {
+    padding: 5px 8px;
+    font-size: 12px;
+    flex: 1;
+  }
+
+  .add-music-row {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .add-music-row .aero-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    flex: 1;
+  }
+
+  .volume-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div id="auth-screen" class="aero-window">
+  <div class="title-bar">
+    <span>AeroBoard — Авторизация</span>
+    <div class="win-controls">
+      <div class="win-btn"></div>
+      <div class="win-btn close"></div>
+    </div>
+  </div>
+  <div class="auth-tabs">
+    <div class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Вход</div>
+    <div class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Регистрация</div>
+  </div>
+  <div class="auth-body">
+    <p id="auth-desc">Войдите в свой аккаунт для доступа к форуму.</p>
+    <input type="text" id="login-input" class="aero-input" placeholder="Логин..." maxlength="20">
+    <input type="password" id="password-input" class="aero-input" placeholder="Пароль..." maxlength="30">
+    <button class="aero-btn" id="auth-submit-btn" onclick="handleAuth()">Войти</button>
+    <span id="auth-msg" style="font-size: 12px; display: none;"></span>
+  </div>
+</div>
+
+<div id="forum-screen" class="aero-window">
+  <div class="title-bar">
+    <span>AeroBoard v3.1 Cloud — Стена (<span id="current-user-display"></span>)</span>
+    <div class="win-controls">
+      <div class="win-btn"></div>
+      <div class="win-btn"></div>
+      <div class="win-btn close" onclick="logout()" title="Выйти из аккаунта"></div>
+    </div>
+  </div>
+
+  <div class="customizer-bar">
+    <div class="customizer-group">
+      <label>Фон:</label>
+      <select id="bg-preset" class="aero-select" onchange="changeBgPreset()">
+        <option value="linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc)">Frutiger Blue</option>
+        <option value="linear-gradient(135deg, #11998e, #38ef7d)">Aero Green</option>
+        <option value="linear-gradient(135deg, #ff512f, #dd2476)">Sunset Glass</option>
+        <option value="linear-gradient(135deg, #0f2027, #203a43, #2c5364)">Deep Ocean</option>
+      </select>
+    </div>
+    <div class="customizer-group">
+      <input type="text" id="custom-bg-url" class="aero-input" placeholder="URL картинки фона..." style="padding: 5px 8px; width: 170px;">
+      <button class="aero-btn" style="padding: 5px 10px;" onclick="setCustomBg()">OK</button>
+    </div>
+    <div class="customizer-group">
+      <label>Частицы:</label>
+      <select id="particle-type" class="aero-select" onchange="changeParticleType()">
+        <option value="bubbles">Пузыри</option>
+        <option value="snow">Снег</option>
+        <option value="matrix">Матрица</option>
+        <option value="stars">Искры</option>
+        <option value="none">Выкл</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="forum-content">
+    <div class="post-form">
+      <textarea id="post-textarea" class="aero-input" placeholder="Напишите сообщение на стену..."></textarea>
+      <div id="mod-alert" class="mod-alert"></div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button class="aero-btn" onclick="addPost()">Отправить сообщение</button>
+      </div>
+    </div>
+
+    <div class="posts-list" id="posts-container">Загрузка сообщений из БД...</div>
+  </div>
+</div>
+
+<div id="music-widget" class="aero-window">
+  <div class="title-bar">
+    <span>AeroAmp Player</span>
+    <div class="win-controls">
+      <div class="win-btn"></div>
+    </div>
+  </div>
+  <div class="player-body">
+    <div class="track-info" id="track-title">01. Frutiger Chillwave.mp3</div>
+    <audio id="audio-player"></audio>
+    <div class="player-controls">
+      <button class="aero-btn" onclick="prevTrack()">⏮</button>
+      <button class="aero-btn" id="play-btn" onclick="togglePlay()">▶ Play</button>
+      <button class="aero-btn" onclick="nextTrack()">⏭</button>
+    </div>
+    <div class="add-music-row">
+      <input type="file" id="local-audio-input" accept="audio/*" multiple style="display: none;" onchange="handleLocalAudio(event)">
+      <button class="aero-btn" onclick="document.getElementById('local-audio-input').click()">+ Файл</button>
+      <button class="aero-btn" onclick="addAudioFromUrl()">+ URL</button>
+    </div>
+    <div class="volume-row">
+      <span>Vol:</span>
+      <input type="range" min="0" max="1" step="0.05" value="0.5" oninput="setVolume(this.value)">
+    </div>
+  </div>
+</div>
+
+<script>
+  const DB_URL = 'https://aeroboard2010-default-rtdb.europe-west1.firebasedatabase.app';
+
+  let authMode = 'login';
+  let currentUser = JSON.parse(localStorage.getItem('aero_current_user')) || null;
+  let posts = [];
+  let pollInterval = null;
+
+  // Фильтр запрещённых на Twitch тем/слов (RU + EN), без блокировки обычного мата
+  const twitchBlockedPatterns = [
+    // EN slurs / hate / self-harm / violence / doxxing
+    /\bn+i+g+g*(?:a|er|ah|e|u)+\b/i,
+    /\bf+a+g+(?:g+o+t+|s)?\b/i,
+    /\br+e+t+a+r+d+(?:s|ed)?\b/i,
+    /\bk+y+s+\b/i,
+    /\bkill\s+(?:your)?self\b/i,
+    /\bsuicide\b/i,
+    /\bswat(?:ting)?\b/i,
+    /\bdoxx?(?:ing|ed)?\b/i,
+    /\br+a+p+e+(?:d|ist|s)?\b/i,
+    /\bterroris(?:t|m)\b/i,
+    /\bpedo(?:phile|philia)?\b/i,
+    /\bchink\b/i,
+    /\bspic\b/i,
+    /\btr+a+n+n+y+\b/i,
+
+    // RU slurs / hate / self-harm / violence / doxxing
+    /\bн+и+г+е+р+\b/i,
+    /\bч+у+р+к+(?:а|и|е|ой|у)\b/i,
+    /\bх+а+ч+(?:и|а|у|ем)\b/i,
+    /\bп+и+д+о+р+а+с+\b/i,
+    /\bд+а+у+н+(?:ы|ом|а)?\b/i,
+    /\bс+у+и+ц+и+д+\b/i,
+    /\bс+а+м+о+у+б+и+й+с+т+в+о\b/i,
+    /\bв+с+к+р+о+й+с+я\b/i,
+    /\bс+в+а+т+и+н+г\b/i,
+    /\bд+о+к+с+(?:и+н+г)?\b/i,
+    /\bт+е+р+р+о+р+и+з+м\b/i,
+    /\bп+е+д+о+ф+и+л+\b/i,
+    /\bи+з+н+а+с+и+л+о+в+а+н+и+е\b/i
+  ];
+
+  function checkTwitchRules(text) {
+    return twitchBlockedPatterns.some(regex => regex.test(text));
+  }
+
+  async function dbGet(path) {
+    const res = await fetch(`${DB_URL}/${path}.json`);
+    if (!res.ok) throw new Error('Ошибка чтения БД');
+    return await res.json();
+  }
+
+  async function dbPut(path, data) {
+    const res = await fetch(`${DB_URL}/${path}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('Ошибка записи в БД');
+    return await res.json();
+  }
+
+  async function dbPost(path, data) {
+    const res = await fetch(`${DB_URL}/${path}.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('Ошибка создания записи');
+    return await res.json();
+  }
+
+  async function dbDelete(path) {
+    const res = await fetch(`${DB_URL}/${path}.json`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('Ошибка удаления');
+  }
+
+  async function ensureAdminInDb() {
+    try {
+      const admin = await dbGet('users/Hiperbola');
+      if (!admin) {
+        await dbPut('users/Hiperbola', { password: 'matrix999', isAdmin: true });
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function switchAuthMode(mode) {
+    authMode = mode;
+    const msgEl = document.getElementById('auth-msg');
+    msgEl.style.display = 'none';
+
+    if (mode === 'login') {
+      document.getElementById('tab-login').classList.add('active');
+      document.getElementById('tab-register').classList.remove('active');
+      document.getElementById('auth-desc').textContent = 'Войдите в свой аккаунт для доступа к форуму.';
+      document.getElementById('auth-submit-btn').textContent = 'Войти';
+    } else {
+      document.getElementById('tab-register').classList.add('active');
+      document.getElementById('tab-login').classList.remove('active');
+      document.getElementById('auth-desc').textContent = 'Создайте новый аккаунт пользователя.';
+      document.getElementById('auth-submit-btn').textContent = 'Зарегистрироваться';
+    }
+  }
+
+  function showAuthMsg(text, isError = true) {
+    const msgEl = document.getElementById('auth-msg');
+    msgEl.textContent = text;
+    msgEl.style.color = isError ? '#ffcccc' : '#a8ffbf';
+    msgEl.style.display = 'block';
+  }
+
+  async function handleAuth() {
+    const login = document.getElementById('login-input').value.trim();
+    const pass = document.getElementById('password-input').value.trim();
+
+    if (!login || !pass) {
+      showAuthMsg('Заполните логин и пароль!');
+      return;
+    }
+
+    const safeKey = encodeURIComponent(login.replace(/[.#$[\]]/g, '_'));
+
+    try {
+      const existingUser = await dbGet(`users/${safeKey}`);
+
+      if (authMode === 'login') {
+        if (existingUser && existingUser.password === pass) {
+          currentUser = { username: login, isAdmin: Boolean(existingUser.isAdmin) };
+          localStorage.setItem('aero_current_user', JSON.stringify(currentUser));
+          checkAuth();
+        } else {
+          showAuthMsg('Неверный логин или пароль!');
+        }
+      } else {
+        if (existingUser) {
+          showAuthMsg('Этот логин уже занят!');
+          return;
+        }
+        if (pass.length < 4) {
+          showAuthMsg('Пароль должен быть от 4 символов!');
+          return;
+        }
+        const isAdminAccount = (login === 'Hiperbola' && pass === 'matrix999');
+        await dbPut(`users/${safeKey}`, { password: pass, isAdmin: isAdminAccount });
+        currentUser = { username: login, isAdmin: isAdminAccount };
+        localStorage.setItem('aero_current_user', JSON.stringify(currentUser));
+        checkAuth();
+      }
+    } catch (err) {
+      showAuthMsg('Нет связи с базой данных. Проверьте правила Firebase.');
+    }
+  }
+
+  function checkAuth() {
+    if (currentUser) {
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('forum-screen').style.display = 'block';
+      const userLabel = currentUser.isAdmin ? `${currentUser.username} [ADMIN]` : currentUser.username;
+      document.getElementById('current-user-display').textContent = userLabel;
+      loadPostsFromDb();
+      if (!pollInterval) {
+        pollInterval = setInterval(loadPostsFromDb, 4000);
+      }
+    } else {
+      document.getElementById('auth-screen').style.display = 'block';
+      document.getElementById('forum-screen').style.display = 'none';
+      document.getElementById('login-input').value = '';
+      document.getElementById('password-input').value = '';
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('aero_current_user');
+    currentUser = null;
+    checkAuth();
+  }
+
+  async function loadPostsFromDb() {
+    try {
+      const raw = await dbGet('posts');
+      if (!raw) {
+        posts = [];
+      } else {
+        posts = Object.entries(raw)
+          .map(([id, item]) => ({ id, ...item }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      }
+      renderPosts();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function renderPosts() {
+    const container = document.getElementById('posts-container');
+    container.innerHTML = '';
+
+    if (posts.length === 0) {
+      container.innerHTML = '<div class="post-card">Сообщений пока нет. Напишите первым!</div>';
+      return;
+    }
+
+    posts.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'post-card';
+      const badge = p.isAdmin ? '<span class="admin-badge">Admin</span>' : '';
+      const deleteBtn = (currentUser && currentUser.isAdmin)
+        ? `<button class="aero-btn danger" onclick="deletePost('${p.id}')">Удалить</button>`
+        : '';
+
+      card.innerHTML = `
+        <div class="post-header">
+          <div>
+            <span class="post-author">${escapeHtml(p.author)}</span>${badge}
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="post-date">${escapeHtml(p.date || '')}</span>
+            ${deleteBtn}
+          </div>
+        </div>
+        <div class="post-text">${escapeHtml(p.text).replace(/\n/g, '<br>')}</div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function showModAlert(msg) {
+    const el = document.getElementById('mod-alert');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideModAlert() {
+    const el = document.getElementById('mod-alert');
+    el.style.display = 'none';
+  }
+
+  async function addPost() {
+    const textarea = document.getElementById('post-textarea');
+    const text = textarea.value.trim();
+    if (!text || !currentUser) return;
+
+    if (checkTwitchRules(text)) {
+      showModAlert('Сообщение заблокировано автофильтром правил Twitch (RU/EN). Обычный мат разрешён.');
+      return;
+    }
+    hideModAlert();
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('ru-RU') + ', ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+    const newPost = {
+      author: currentUser.username,
+      isAdmin: Boolean(currentUser.isAdmin),
+      text: text,
+      date: dateStr,
+      timestamp: Date.now()
+    };
+
+    try {
+      await dbPost('posts', newPost);
+      textarea.value = '';
+      await loadPostsFromDb();
+    } catch (err) {
+      alert('Не удалось отправить сообщение в БД.');
+    }
+  }
+
+  async function deletePost(id) {
+    if (!currentUser || !currentUser.isAdmin) return;
+    try {
+      await dbDelete(`posts/${id}`);
+      await loadPostsFromDb();
+    } catch (err) {
+      alert('Ошибка удаления поста.');
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+  }
+
+  function changeBgPreset() {
+    const val = document.getElementById('bg-preset').value;
+    document.body.style.backgroundImage = val;
+    localStorage.setItem('aero_bg', val);
+  }
+
+  function setCustomBg() {
+    const url = document.getElementById('custom-bg-url').value.trim();
+    if (url) {
+      const bgVal = `url('${url}')`;
+      document.body.style.backgroundImage = bgVal;
+      localStorage.setItem('aero_bg', bgVal);
+    }
+  }
+
+  const savedBg = localStorage.getItem('aero_bg');
+  if (savedBg) document.body.style.backgroundImage = savedBg;
+
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let particleType = localStorage.getItem('aero_particles') || 'bubbles';
+  document.getElementById('particle-type').value = particleType;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function initParticles() {
+    particles = [];
+    if (particleType === 'none') return;
+    const count = 60;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 6 + 3,
+        speedY: Math.random() * 2 + 0.8,
+        speedX: (Math.random() - 0.5) * 0.8,
+        char: String.fromCharCode(0x30A0 + Math.random() * 96)
+      });
+    }
+  }
+
+  function changeParticleType() {
+    particleType = document.getElementById('particle-type').value;
+    localStorage.setItem('aero_particles', particleType);
+    initParticles();
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (particleType !== 'none') {
+      particles.forEach(p => {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        if (p.y > canvas.height) {
+          p.y = -10;
+          p.x = Math.random() * canvas.width;
+        }
+
+        if (particleType === 'bubbles') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+          ctx.fill();
+          ctx.stroke();
+        } else if (particleType === 'snow') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.fill();
+        } else if (particleType === 'matrix') {
+          ctx.fillStyle = '#39ff14';
+          ctx.font = '14px monospace';
+          ctx.fillText(p.char, p.x, p.y);
+        } else if (particleType === 'stars') {
+          ctx.fillStyle = '#fff8a6';
+          ctx.fillRect(p.x, p.y, p.size * 0.5, p.size * 0.5);
+        }
+      });
+    }
+    requestAnimationFrame(animateParticles);
+  }
+
+  initParticles();
+  animateParticles();
+
+  const savedCustomUrls = JSON.parse(localStorage.getItem('aero_custom_tracks')) || [];
+
+  const playlist = [
+    { title: '01. Frutiger Chillwave.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+    { title: '02. Windows 7 Nostalgia.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+    { title: '03. Crystal Horizon.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
+    ...savedCustomUrls
+  ];
+
+  let currentTrackIndex = 0;
+  const audio = document.getElementById('audio-player');
+  const playBtn = document.getElementById('play-btn');
+  const trackTitle = document.getElementById('track-title');
+
+  function loadTrack(index) {
+    if (!playlist[index]) return;
+    audio.src = playlist[index].src;
+    trackTitle.textContent = playlist[index].title;
+  }
+
+  function togglePlay() {
+    if (audio.paused) {
+      audio.play();
+      playBtn.textContent = '⏸ Pause';
+    } else {
+      audio.pause();
+      playBtn.textContent = '▶ Play';
+    }
+  }
+
+  function nextTrack() {
+    currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+    loadTrack(currentTrackIndex);
+    audio.play();
+    playBtn.textContent = '⏸ Pause';
+  }
+
+  function prevTrack() {
+    currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+    loadTrack(currentTrackIndex);
+    audio.play();
+    playBtn.textContent = '⏸ Pause';
+  }
+
+  function setVolume(val) {
+    audio.volume = val;
+  }
+
+  function handleLocalAudio(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+
+    const firstNewIndex = playlist.length;
+    files.forEach(file => {
+      const blobUrl = URL.createObjectURL(file);
+      playlist.push({ title: `♪ ${file.name}`, src: blobUrl });
+    });
+
+    currentTrackIndex = firstNewIndex;
+    loadTrack(currentTrackIndex);
+    audio.play();
+    playBtn.textContent = '⏸ Pause';
+    event.target.value = '';
+  }
+
+  function addAudioFromUrl() {
+    const url = prompt('Вставьте прямую ссылку на аудиофайл (.mp3, .ogg, .wav):');
+    if (!url || !url.trim()) return;
+    const cleanUrl = url.trim();
+    const nameInput = prompt('Название трека (можно оставить пустым):', 'Custom Track');
+    const title = `♪ ${(nameInput && nameInput.trim()) || cleanUrl.split('/').pop() || 'Custom Track'}`;
+
+    const newTrack = { title, src: cleanUrl };
+    playlist.push(newTrack);
+
+    const stored = JSON.parse(localStorage.getItem('aero_custom_tracks')) || [];
+    stored.push(newTrack);
+    localStorage.setItem('aero_custom_tracks', JSON.stringify(stored));
+
+    currentTrackIndex = playlist.length - 1;
+    loadTrack(currentTrackIndex);
+    audio.play();
+    playBtn.textContent = '⏸ Pause';
+  }
+
+  audio.addEventListener('ended', nextTrack);
+  loadTrack(currentTrackIndex);
+  audio.volume = 0.5;
+
+  ensureAdminInDb();
+  checkAuth();
+</script>
+</body>
+</html>
+
