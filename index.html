@@ -472,7 +472,7 @@
 
 <div id="forum-screen" class="aero-window">
   <div class="title-bar">
-    <span>AeroBoard v3.5 Cloud — Стена (<span id="current-user-display"></span>)</span>
+    <span>AeroBoard v3.6 Cloud — Стена (<span id="current-user-display"></span>)</span>
     <div class="win-controls">
       <button class="win-btn close" onclick="logout()" title="Выйти из аккаунта">✕</button>
     </div>
@@ -531,7 +531,7 @@
     </div>
   </div>
   <div class="player-body">
-    <div class="track-info" id="track-title">MP3 не выбран</div>
+    <div class="track-info" id="track-title">01. Frutiger Chillwave.mp3</div>
     <audio id="audio-player"></audio>
     <div class="player-controls">
       <button class="aero-btn" onclick="prevTrack()" title="Назад">⏮</button>
@@ -968,7 +968,12 @@
 
   localStorage.removeItem('aero_custom_tracks');
 
-  const playlist = [];
+  const playlist = [
+    { title: '01. Frutiger Chillwave.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+    { title: '02. Windows 7 Nostalgia.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+    { title: '03. Crystal Horizon.mp3', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
+  ];
+
   let currentTrackIndex = 0;
   let isRepeat = false;
   const audio = document.getElementById('audio-player');
@@ -1078,3 +1083,4 @@
 </script>
 </body>
 </html>
+
