@@ -472,7 +472,7 @@
 
 <div id="forum-screen" class="aero-window">
   <div class="title-bar">
-    <span>AeroBoard v3.6 Cloud — Стена (<span id="current-user-display"></span>)</span>
+    <span>AeroBoard v3.7 Cloud — Стена (<span id="current-user-display"></span>)</span>
     <div class="win-controls">
       <button class="win-btn close" onclick="logout()" title="Выйти из аккаунта">✕</button>
     </div>
@@ -515,7 +515,7 @@
     </div>
 
     <div class="chat-toolbar">
-      <input type="text" id="chat-filter-input" class="aero-input chat-filter-input" placeholder="Фильтр по тексту или автору..." oninput="renderPosts()">
+      <input type="text" id="chat-filter-input" class="aero-input chat-filter-input" placeholder="Поиск по тексту или автору..." oninput="renderPosts()">
       <button class="aero-btn danger" id="clear-chat-btn" style="display: none;" onclick="clearAllPosts()">Очистить чат</button>
     </div>
 
@@ -560,39 +560,26 @@
   let posts = [];
   let pollInterval = null;
 
-  const twitchBlockedPatterns = [
-    /\bn+i+g+g*(?:a|er|ah|e|u)+\b/i,
-    /\bf+a+g+(?:g+o+t+|s)?\b/i,
-    /\br+e+t+a+r+d+(?:s|ed)?\b/i,
-    /\bk+y+s+\b/i,
-    /\bkill\s+(?:your)?self\b/i,
-    /\bsuicide\b/i,
-    /\bswat(?:ting)?\b/i,
-    /\bdoxx?(?:ing|ed)?\b/i,
-    /\br+a+p+e+(?:d|ist|s)?\b/i,
-    /\bterroris(?:t|m)\b/i,
-    /\bpedo(?:phile|philia)?\b/i,
-    /\bchink\b/i,
-    /\bspic\b/i,
-    /\btr+a+n+n+y+\b/i,
+  // Блокировщик тяжёлых запрещённых слов/тем (RU + EN), без блокировки обычного мата
+  const blockedWordsPatterns = [
+    /\bc[\s._-]*p\b/i,
+    /\bc[\s._-]*s[\s._-]*a[\s._-]*m\b/i,
+    /\br[\s._-]*a[\s._-]*p[\s._-]*e+(?:d|ist|s|ing)?\b/i,
+    /\bp[\s._-]*e[\s._-]*d[\s._-]*o+(?:phile|philia|s)?\b/i,
+    /\bs[\s._-]*u[\s._-]*i[\s._-]*c[\s._-]*i[\s._-]*d[\s._-]*e+\b/i,
+    /\bk[\s._-]*y[\s._-]*s\b/i,
+    /\bk[\s._-]*i[\s._-]*l[\s._-]*l[\s\s._-]*y[\s._-]*o[\s._-]*u[\s._-]*r?[\s._-]*s[\s._-]*e[\s._-]*l[\s._-]*f\b/i,
 
-    /\bн+и+г+е+р+\b/i,
-    /\bч+у+р+к+(?:а|и|е|ой|у)\b/i,
-    /\bх+а+ч+(?:и|а|у|ем)\b/i,
-    /\bп+и+д+о+р+а+с+\b/i,
-    /\bд+а+у+н+(?:ы|ом|а)?\b/i,
-    /\bс+у+и+ц+и+д+\b/i,
-    /\bс+а+м+о+у+б+и+й+с+т+в+о\b/i,
-    /\bв+с+к+р+о+й+с+я\b/i,
-    /\bс+в+а+т+и+н+г\b/i,
-    /\bд+о+к+с+(?:и+н+г)?\b/i,
-    /\bт+е+р+р+о+р+и+з+м\b/i,
-    /\bп+е+д+о+ф+и+л+\b/i,
-    /\bи+з+н+а+с+и+л+о+в+а+н+и+е\b/i
+    /\bи[\s._-]*з[\s._-]*н[\s._-]*а[\s._-]*с[\s._-]*и[\s._-]*л[\s._-]*о[\s._-]*в\w*\b/i,
+    /\bр[\s._-]*е[\s._-]*й[\s._-]*п\w*\b/i,
+    /\bп[\s._-]*е[\s._-]*д[\s._-]*о[\s._-]*ф[\s._-]*и[\s._-]*л\w*\b/i,
+    /\bс[\s._-]*у[\s._-]*и[\s._-]*ц[\s._-]*и[\s._-]*д\w*\b/i,
+    /\bс[\s._-]*а[\s._-]*м[\s._-]*о[\s._-]*у[\s._-]*б[\s._-]*и[\s._-]*й[\s._-]*с[\s._-]*т[\s._-]*в\w*\b/i,
+    /\bв[\s._-]*с[\s._-]*к[\s._-]*р[\s._-]*о[\s._-]*й[\s._-]*с[\s._-]*я\b/i
   ];
 
-  function checkTwitchRules(text) {
-    return twitchBlockedPatterns.some(regex => regex.test(text));
+  function hasBlockedWords(text) {
+    return blockedWordsPatterns.some(regex => regex.test(text));
   }
 
   async function dbGet(path) {
@@ -821,8 +808,8 @@
     const text = textarea.value.trim();
     if (!text || !currentUser) return;
 
-    if (checkTwitchRules(text)) {
-      showModAlert('Сообщение заблокировано автофильтром правил Twitch (RU/EN). Обычный мат разрешён.');
+    if (hasBlockedWords(text)) {
+      showModAlert('Сообщение заблокировано: обнаружены запрещённые слова (RU/EN). Обычный мат разрешён.');
       return;
     }
     hideModAlert();
