@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AeroBoard2010</title>
+<title>AeroBoard beta 0.01a</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237df9ff'/%3E%3Cstop offset='50%25' stop-color='%230072ff'/%3E%3Cstop offset='100%25' stop-color='%23002b80'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)' stroke='%23ffffff' stroke-width='3'/%3E%3Crect x='8' y='7' width='48' height='22' rx='9' fill='url(%23s)'/%3E%3Ccircle cx='32' cy='35' r='13' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='35' r='4' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -197,7 +197,7 @@
     position: relative;
     z-index: 10;
     width: 100%;
-    max-width: 900px;
+    max-width: 1120px;
     flex-direction: column;
     gap: 10px;
   }
@@ -234,8 +234,65 @@
     box-shadow: 0 4px 14px rgba(0, 20, 60, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.7);
   }
 
-  #forum-screen {
+  .forum-layout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
     width: 100%;
+  }
+
+  #forum-screen {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #admin-users-sidebar {
+    display: none;
+    width: 225px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 540px;
+    overflow-y: auto;
+  }
+
+  .user-nick-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .user-nick-name {
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+  }
+
+  .user-nick-name:hover {
+    color: #7df9ff;
+  }
+
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #39ff14;
+    box-shadow: 0 0 6px #39ff14;
+    flex-shrink: 0;
   }
 
   .customizer-bar {
@@ -276,6 +333,23 @@
   .post-form textarea {
     resize: vertical;
     min-height: 75px;
+  }
+
+  .admin-post-options {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    background: rgba(0, 210, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+
+  .admin-post-options input[type="checkbox"] {
+    cursor: pointer;
+    width: 15px;
+    height: 15px;
   }
 
   .chat-toolbar {
@@ -332,6 +406,24 @@
     border-radius: 8px;
     padding: 12px 15px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  .post-card.half-screen {
+    min-height: 48vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(0, 210, 255, 0.42) 0%, rgba(255, 255, 255, 0.22) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 22px rgba(0, 210, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  }
+
+  .post-card.half-screen .post-text {
+    font-size: clamp(20px, 3vw, 30px);
+    line-height: 1.35;
+    font-weight: 700;
+    text-align: center;
+    padding: 14px 6px;
   }
 
   .post-header {
@@ -441,6 +533,16 @@
     cursor: pointer;
   }
 
+  @media (max-width: 820px) {
+    .forum-layout {
+      flex-direction: column;
+    }
+
+    #admin-users-sidebar {
+      width: 100%;
+    }
+  }
+
   @media (max-width: 640px) {
     body {
       padding: 10px;
@@ -515,60 +617,73 @@
     <div class="online-pill"><span id="online-label">Онлайн:</span> <span id="online-count">1</span></div>
   </div>
 
-  <div id="forum-screen" class="aero-window">
-    <div class="title-bar">
-      <span>AeroBoard beta 0.01a — <span id="wall-label">Стена</span> (<span id="current-user-display"></span>)</span>
-      <div class="win-controls">
-        <button class="win-btn close" id="logout-btn" onclick="logout()" title="Выйти из аккаунта">✕</button>
-      </div>
-    </div>
-
-    <div class="customizer-bar">
-      <div class="customizer-group">
-        <label id="bg-label">Фон:</label>
-        <select id="bg-preset" class="aero-select" onchange="changeBgPreset()">
-          <option value="linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc)">Frutiger Blue</option>
-          <option value="linear-gradient(135deg, #11998e, #38ef7d)">Aero Green</option>
-          <option value="linear-gradient(135deg, #ff512f, #dd2476)">Sunset Glass</option>
-          <option value="linear-gradient(135deg, #0f2027, #203a43, #2c5364)">Deep Ocean</option>
-        </select>
-      </div>
-      <div class="customizer-group">
-        <input type="text" id="custom-bg-url" class="aero-input" placeholder="URL картинки фона..." style="padding: 5px 8px; width: 170px;">
-        <button class="aero-btn" style="padding: 5px 10px;" onclick="setCustomBg()">OK</button>
-      </div>
-      <div class="customizer-group">
-        <label id="particles-label">Частицы:</label>
-        <select id="particle-type" class="aero-select" onchange="changeParticleType()">
-          <option value="bubbles" id="opt-bubbles">Пузыри</option>
-          <option value="snow" id="opt-snow">Снег</option>
-          <option value="matrix" id="opt-matrix">Матрица</option>
-          <option value="stars" id="opt-stars">Искры</option>
-          <option value="none" id="opt-none">Выкл</option>
-        </select>
-      </div>
-      <div class="customizer-group">
-        <button class="aero-btn" id="lang-btn" style="padding: 5px 10px;" onclick="toggleLang()">EN</button>
-      </div>
-    </div>
-
-    <div class="forum-content">
-      <div class="post-form">
-        <textarea id="post-textarea" class="aero-input" placeholder="Напишите сообщение на стену..."></textarea>
-        <div id="mod-alert" class="mod-alert"></div>
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span class="chat-limit-note" id="posts-counter">Сообщений: 0 / 30</span>
-          <button class="aero-btn" id="send-post-btn" onclick="addPost()">Отправить сообщение</button>
+  <div class="forum-layout">
+    <div id="forum-screen" class="aero-window">
+      <div class="title-bar">
+        <span>AeroBoard beta 0.01a — <span id="wall-label">Стена</span> (<span id="current-user-display"></span>)</span>
+        <div class="win-controls">
+          <button class="win-btn close" id="logout-btn" onclick="logout()" title="Выйти из аккаунта">✕</button>
         </div>
       </div>
 
-      <div class="chat-toolbar">
-        <input type="text" id="chat-filter-input" class="aero-input chat-filter-input" placeholder="Поиск по тексту или автору..." oninput="renderPosts()">
-        <button class="aero-btn danger" id="clear-chat-btn" style="display: none;" onclick="clearAllPosts()">Очистить чат</button>
+      <div class="customizer-bar">
+        <div class="customizer-group">
+          <label id="bg-label">Фон:</label>
+          <select id="bg-preset" class="aero-select" onchange="changeBgPreset()">
+            <option value="linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc)">Frutiger Blue</option>
+            <option value="linear-gradient(135deg, #11998e, #38ef7d)">Aero Green</option>
+            <option value="linear-gradient(135deg, #ff512f, #dd2476)">Sunset Glass</option>
+            <option value="linear-gradient(135deg, #0f2027, #203a43, #2c5364)">Deep Ocean</option>
+          </select>
+        </div>
+        <div class="customizer-group">
+          <input type="text" id="custom-bg-url" class="aero-input" placeholder="URL картинки фона..." style="padding: 5px 8px; width: 170px;">
+          <button class="aero-btn" style="padding: 5px 10px;" onclick="setCustomBg()">OK</button>
+        </div>
+        <div class="customizer-group">
+          <label id="particles-label">Частицы:</label>
+          <select id="particle-type" class="aero-select" onchange="changeParticleType()">
+            <option value="bubbles" id="opt-bubbles">Пузыри</option>
+            <option value="snow" id="opt-snow">Снег</option>
+            <option value="matrix" id="opt-matrix">Матрица</option>
+            <option value="stars" id="opt-stars">Искры</option>
+            <option value="none" id="opt-none">Выкл</option>
+          </select>
+        </div>
+        <div class="customizer-group">
+          <button class="aero-btn" id="lang-btn" style="padding: 5px 10px;" onclick="toggleLang()">EN</button>
+        </div>
       </div>
 
-      <div class="posts-list" id="posts-container">Загрузка сообщений из БД...</div>
+      <div class="forum-content">
+        <div class="post-form">
+          <textarea id="post-textarea" class="aero-input" placeholder="Напишите сообщение на стену..."></textarea>
+          <div class="admin-post-options" id="admin-post-options">
+            <input type="checkbox" id="half-screen-checkbox">
+            <label for="half-screen-checkbox" id="half-screen-label">Кинуть на пол экрана (баннер админа)</label>
+          </div>
+          <div id="mod-alert" class="mod-alert"></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="chat-limit-note" id="posts-counter">Сообщений: 0 / 30</span>
+            <button class="aero-btn" id="send-post-btn" onclick="addPost()">Отправить сообщение</button>
+          </div>
+        </div>
+
+        <div class="chat-toolbar">
+          <input type="text" id="chat-filter-input" class="aero-input chat-filter-input" placeholder="Поиск по тексту или автору..." oninput="renderPosts()">
+          <button class="aero-btn danger" id="clear-chat-btn" style="display: none;" onclick="clearAllPosts()">Очистить чат</button>
+        </div>
+
+        <div class="posts-list" id="posts-container">Загрузка сообщений из БД...</div>
+      </div>
     </div>
+
+    <aside id="admin-users-sidebar" class="aero-window">
+      <div class="title-bar">
+        <span id="sidebar-users-title">Пользователи</span>
+      </div>
+      <div class="sidebar-body" id="admin-users-list"></div>
+    </aside>
   </div>
 </div>
 
@@ -634,6 +749,9 @@
       optStars: 'Искры',
       optNone: 'Выкл',
       postPlaceholder: 'Напишите сообщение на стену...',
+      halfScreenLabel: 'Кинуть на пол экрана (баннер админа)',
+      sidebarUsersTitle: 'Никнеймы',
+      noUsers: 'Пока никого нет',
       postsCounter: (n, max) => `Сообщений: ${n} / ${max}`,
       sendPost: 'Отправить сообщение',
       filterPlaceholder: 'Поиск по тексту или автору...',
@@ -683,6 +801,9 @@
       optStars: 'Sparks',
       optNone: 'Off',
       postPlaceholder: 'Write a message on the wall...',
+      halfScreenLabel: 'Post at half screen (admin banner)',
+      sidebarUsersTitle: 'Nicknames',
+      noUsers: 'No users yet',
       postsCounter: (n, max) => `Messages: ${n} / ${max}`,
       sendPost: 'Post message',
       filterPlaceholder: 'Search by text or author...',
@@ -737,6 +858,8 @@
     document.getElementById('opt-stars').textContent = t('optStars');
     document.getElementById('opt-none').textContent = t('optNone');
     document.getElementById('post-textarea').placeholder = t('postPlaceholder');
+    document.getElementById('half-screen-label').textContent = t('halfScreenLabel');
+    document.getElementById('sidebar-users-title').textContent = t('sidebarUsersTitle');
     document.getElementById('send-post-btn').textContent = t('sendPost');
     document.getElementById('chat-filter-input').placeholder = t('filterPlaceholder');
     document.getElementById('clear-chat-btn').textContent = t('clearChat');
@@ -761,6 +884,7 @@
 
     if (currentUser) {
       renderPosts();
+      renderAdminUsersSidebar();
     }
   }
 
@@ -779,6 +903,8 @@
   }
 
   let posts = [];
+  let knownUsers = [];
+  let onlineUsernames = new Set();
   let pollInterval = null;
   let presenceInterval = null;
 
@@ -834,6 +960,72 @@
     if (!res.ok) throw new Error('Ошибка удаления');
   }
 
+  function renderAdminUsersSidebar() {
+    const sidebar = document.getElementById('admin-users-sidebar');
+    const listEl = document.getElementById('admin-users-list');
+    if (!currentUser || !currentUser.isAdmin) {
+      sidebar.style.display = 'none';
+      return;
+    }
+
+    sidebar.style.display = 'block';
+    listEl.innerHTML = '';
+
+    const combined = Array.from(new Set([...onlineUsernames, ...knownUsers]));
+    if (!combined.length) {
+      listEl.innerHTML = `<div class="user-nick-item">${escapeHtml(t('noUsers'))}</div>`;
+      return;
+    }
+
+    combined.forEach(nick => {
+      const isOnline = onlineUsernames.has(nick);
+      const row = document.createElement('div');
+      row.className = 'user-nick-item';
+      row.innerHTML = `
+        <span class="user-nick-name" onclick="mentionUser('${escapeHtml(nick)}')" title="Вставить @ник">${escapeHtml(nick)}</span>
+        <span style="display:flex;align-items:center;gap:4px;">
+          ${isOnline ? '<span class="online-dot" title="Online"></span>' : ''}
+          <button class="aero-btn" style="padding:2px 6px;font-size:10px;" onclick="filterByUser('${escapeHtml(nick)}')" title="Фильтр по автору">🔍</button>
+        </span>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function mentionUser(nick) {
+    const ta = document.getElementById('post-textarea');
+    const prefix = ta.value && !ta.value.endsWith(' ') ? ' ' : '';
+    ta.value += `${prefix}@${nick} `;
+    ta.focus();
+  }
+
+  function filterByUser(nick) {
+    const input = document.getElementById('chat-filter-input');
+    input.value = input.value === nick ? '' : nick;
+    renderPosts();
+  }
+
+  async function loadUsersList() {
+    if (!currentUser || !currentUser.isAdmin) return;
+    try {
+      const rawUsers = await dbGet('users');
+      const set = new Set();
+      if (rawUsers && typeof rawUsers === 'object') {
+        Object.entries(rawUsers).forEach(([key, val]) => {
+          const name = (val && val.username) ? val.username : decodeURIComponent(key);
+          if (name) set.add(name);
+        });
+      }
+      posts.forEach(p => {
+        if (p.author) set.add(p.author);
+      });
+      knownUsers = Array.from(set);
+      renderAdminUsersSidebar();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   async function updatePresence() {
     if (!currentUser) return;
     const now = Date.now();
@@ -844,11 +1036,13 @@
       });
       const raw = await dbGet('presence');
       let activeCount = 0;
+      const activeSet = new Set();
       if (raw) {
         const staleKeys = [];
         Object.entries(raw).forEach(([key, entry]) => {
           if (entry && typeof entry.lastSeen === 'number' && now - entry.lastSeen <= ONLINE_TIMEOUT_MS) {
             activeCount++;
+            if (entry.user) activeSet.add(entry.user);
           } else {
             staleKeys.push(key);
           }
@@ -857,8 +1051,10 @@
           await Promise.all(staleKeys.map(k => dbDelete(`presence/${k}`).catch(() => {})));
         }
       }
+      onlineUsernames = activeSet;
       const el = document.getElementById('online-count');
       if (el) el.textContent = String(Math.max(1, activeCount));
+      renderAdminUsersSidebar();
     } catch (e) {
       console.error(e);
     }
@@ -887,7 +1083,7 @@
     try {
       const admin = await dbGet('users/Hiperbola');
       if (!admin) {
-        await dbPut('users/Hiperbola', { password: 'matrix999', isAdmin: true });
+        await dbPut('users/Hiperbola', { username: 'Hiperbola', password: 'matrix999', isAdmin: true });
       }
     } catch (e) {
       console.error(e);
@@ -951,7 +1147,7 @@
           return;
         }
         const isAdminAccount = (login === 'Hiperbola' && pass === 'matrix999');
-        await dbPut(`users/${safeKey}`, { password: pass, isAdmin: isAdminAccount });
+        await dbPut(`users/${safeKey}`, { username: login, password: pass, isAdmin: isAdminAccount });
         currentUser = { username: login, isAdmin: isAdminAccount };
         localStorage.setItem('aero_current_user', JSON.stringify(currentUser));
         checkAuth();
@@ -968,14 +1164,24 @@
       const userLabel = currentUser.isAdmin ? `${currentUser.username} [ADMIN]` : currentUser.username;
       document.getElementById('current-user-display').textContent = userLabel;
       document.getElementById('clear-chat-btn').style.display = currentUser.isAdmin ? 'inline-block' : 'none';
+      document.getElementById('admin-post-options').style.display = currentUser.isAdmin ? 'flex' : 'none';
+      if (!currentUser.isAdmin) {
+        document.getElementById('half-screen-checkbox').checked = false;
+      }
+      renderAdminUsersSidebar();
       startPresenceLoop();
       loadPostsFromDb();
+      loadUsersList();
       if (!pollInterval) {
-        pollInterval = setInterval(loadPostsFromDb, 4000);
+        pollInterval = setInterval(() => {
+          loadPostsFromDb();
+          loadUsersList();
+        }, 4000);
       }
     } else {
       document.getElementById('auth-screen').style.display = 'block';
       document.getElementById('forum-wrapper').style.display = 'none';
+      document.getElementById('admin-users-sidebar').style.display = 'none';
       document.getElementById('login-input').value = '';
       document.getElementById('password-input').value = '';
       stopPresenceLoop();
@@ -1048,7 +1254,7 @@
 
     filtered.forEach(p => {
       const card = document.createElement('div');
-      card.className = 'post-card';
+      card.className = p.halfScreen ? 'post-card half-screen' : 'post-card';
       const badge = p.isAdmin ? '<span class="admin-badge">Admin</span>' : '';
       const deleteBtn = (currentUser && currentUser.isAdmin)
         ? `<button class="aero-btn danger" onclick="deletePost('${p.id}')">${t('deletePost')}</button>`
@@ -1083,6 +1289,7 @@
 
   async function addPost() {
     const textarea = document.getElementById('post-textarea');
+    const halfCheckbox = document.getElementById('half-screen-checkbox');
     const text = textarea.value.trim();
     if (!text || !currentUser) return;
 
@@ -1099,6 +1306,7 @@
     const newPost = {
       author: currentUser.username,
       isAdmin: Boolean(currentUser.isAdmin),
+      halfScreen: Boolean(currentUser.isAdmin && halfCheckbox && halfCheckbox.checked),
       text: text,
       date: dateStr,
       timestamp: Date.now()
@@ -1107,6 +1315,7 @@
     try {
       await dbPost('posts', newPost);
       textarea.value = '';
+      if (halfCheckbox) halfCheckbox.checked = false;
       await loadPostsFromDb();
     } catch (err) {
       alert(t('sendError'));
