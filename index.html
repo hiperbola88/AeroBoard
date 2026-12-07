@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AeroBoard beta 0.01a</title>
+<title>AeroBoard</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237df9ff'/%3E%3Cstop offset='50%25' stop-color='%230072ff'/%3E%3Cstop offset='100%25' stop-color='%23002b80'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)' stroke='%23ffffff' stroke-width='3'/%3E%3Crect x='8' y='7' width='48' height='22' rx='9' fill='url(%23s)'/%3E%3Ccircle cx='32' cy='35' r='13' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='35' r='4' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -234,6 +234,23 @@
     box-shadow: 0 4px 14px rgba(0, 20, 60, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.7);
   }
 
+  .welcome-banner {
+    display: none;
+    background: linear-gradient(90deg, rgba(0, 210, 255, 0.35), rgba(255, 255, 255, 0.22));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 4px 16px rgba(0, 20, 60, 0.22);
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
   .forum-layout {
     display: flex;
     gap: 14px;
@@ -453,6 +470,15 @@
     text-transform: uppercase;
   }
 
+  .ping-tag {
+    background: rgba(0, 210, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    margin-left: 6px;
+  }
+
   .post-date {
     opacity: 0.85;
   }
@@ -617,6 +643,11 @@
     <div class="online-pill"><span id="online-label">Онлайн:</span> <span id="online-count">1</span></div>
   </div>
 
+  <div class="welcome-banner" id="welcome-banner">
+    <span id="welcome-banner-text">Спасибо, что зашли на сайт! / Thank you for visiting the site!</span>
+    <button class="win-btn close" onclick="dismissWelcomeBanner()" title="Закрыть / Close">✕</button>
+  </div>
+
   <div class="forum-layout">
     <div id="forum-screen" class="aero-window">
       <div class="title-bar">
@@ -680,7 +711,7 @@
 
     <aside id="admin-users-sidebar" class="aero-window">
       <div class="title-bar">
-        <span id="sidebar-users-title">Пользователи</span>
+        <span id="sidebar-users-title">Никнеймы</span>
       </div>
       <div class="sidebar-body" id="admin-users-list"></div>
     </aside>
@@ -737,6 +768,7 @@
       loginTaken: 'Этот логин уже занят!',
       shortPass: 'Пароль должен быть от 4 символов!',
       dbError: 'Нет связи с базой данных. Проверьте правила Firebase.',
+      welcomeOnce: 'Спасибо, что зашли на сайт! / Thank you for visiting the site!',
       wallLabel: 'Стена',
       onlineLabel: 'Онлайн:',
       logoutTitle: 'Выйти из аккаунта',
@@ -789,6 +821,7 @@
       loginTaken: 'This username is already taken!',
       shortPass: 'Password must be at least 4 characters!',
       dbError: 'Database connection error. Check Firebase rules.',
+      welcomeOnce: 'Спасибо, что зашли на сайт! / Thank you for visiting the site!',
       wallLabel: 'Wall',
       onlineLabel: 'Online:',
       logoutTitle: 'Log out',
@@ -846,6 +879,7 @@
     document.getElementById('login-input').placeholder = t('loginPlaceholder');
     document.getElementById('password-input').placeholder = t('passwordPlaceholder');
     document.getElementById('auth-submit-btn').textContent = authMode === 'login' ? t('loginBtn') : t('registerBtn');
+    document.getElementById('welcome-banner-text').textContent = t('welcomeOnce');
     document.getElementById('wall-label').textContent = t('wallLabel');
     document.getElementById('online-label').textContent = t('onlineLabel');
     document.getElementById('logout-btn').title = t('logoutTitle');
@@ -927,6 +961,42 @@
 
   function hasBlockedWords(text) {
     return blockedWordsPatterns.some(regex => regex.test(text));
+  }
+
+  function extractPingedNicknames(text) {
+    const matches = Array.from(String(text || '').matchAll(/@([A-Za-z0-9_.-]+)/g));
+    return matches.map(m => m[1].toLowerCase());
+  }
+
+  function getDisplayedAuthor(post) {
+    const pinged = extractPingedNicknames(post.text);
+    if (!pinged.length) {
+      return { name: post.author, isAnonForRecipient: false, pingedList: [] };
+    }
+    const viewer = currentUser ? currentUser.username.toLowerCase() : '';
+    const isAdminViewer = Boolean(currentUser && currentUser.isAdmin);
+    const isTargetRecipient = pinged.includes(viewer);
+
+    if (isTargetRecipient && !isAdminViewer) {
+      return { name: 'Anonymous', isAnonForRecipient: true, pingedList: pinged };
+    }
+    return { name: post.author, isAnonForRecipient: false, pingedList: pinged };
+  }
+
+  function maybeShowWelcomeOnce(username) {
+    const key = `aero_welcomed_${username.toLowerCase()}`;
+    const banner = document.getElementById('welcome-banner');
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, '1');
+      document.getElementById('welcome-banner-text').textContent = t('welcomeOnce');
+      banner.style.display = 'flex';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  function dismissWelcomeBanner() {
+    document.getElementById('welcome-banner').style.display = 'none';
   }
 
   async function dbGet(path) {
@@ -1161,6 +1231,7 @@
     if (currentUser) {
       document.getElementById('auth-screen').style.display = 'none';
       document.getElementById('forum-wrapper').style.display = 'flex';
+      maybeShowWelcomeOnce(currentUser.username);
       const userLabel = currentUser.isAdmin ? `${currentUser.username} [ADMIN]` : currentUser.username;
       document.getElementById('current-user-display').textContent = userLabel;
       document.getElementById('clear-chat-btn').style.display = currentUser.isAdmin ? 'inline-block' : 'none';
@@ -1182,6 +1253,7 @@
       document.getElementById('auth-screen').style.display = 'block';
       document.getElementById('forum-wrapper').style.display = 'none';
       document.getElementById('admin-users-sidebar').style.display = 'none';
+      document.getElementById('welcome-banner').style.display = 'none';
       document.getElementById('login-input').value = '';
       document.getElementById('password-input').value = '';
       stopPresenceLoop();
@@ -1239,10 +1311,14 @@
     }
 
     const filtered = query
-      ? posts.filter(p =>
-          String(p.text || '').toLowerCase().includes(query) ||
-          String(p.author || '').toLowerCase().includes(query)
-        )
+      ? posts.filter(p => {
+          const disp = getDisplayedAuthor(p);
+          return (
+            String(p.text || '').toLowerCase().includes(query) ||
+            String(p.author || '').toLowerCase().includes(query) ||
+            String(disp.name || '').toLowerCase().includes(query)
+          );
+        })
       : posts;
 
     if (filtered.length === 0) {
@@ -1253,9 +1329,13 @@
     }
 
     filtered.forEach(p => {
+      const disp = getDisplayedAuthor(p);
       const card = document.createElement('div');
       card.className = p.halfScreen ? 'post-card half-screen' : 'post-card';
-      const badge = p.isAdmin ? '<span class="admin-badge">Admin</span>' : '';
+      const badge = (p.isAdmin && !disp.isAnonForRecipient) ? '<span class="admin-badge">Admin</span>' : '';
+      const pingInfo = (currentUser && currentUser.isAdmin && disp.pingedList.length)
+        ? `<span class="ping-tag">ping → @${escapeHtml(disp.pingedList.join(', @'))}</span>`
+        : '';
       const deleteBtn = (currentUser && currentUser.isAdmin)
         ? `<button class="aero-btn danger" onclick="deletePost('${p.id}')">${t('deletePost')}</button>`
         : '';
@@ -1263,7 +1343,7 @@
       card.innerHTML = `
         <div class="post-header">
           <div>
-            <span class="post-author">${escapeHtml(p.author)}</span>${badge}
+            <span class="post-author">${escapeHtml(disp.name)}</span>${badge}${pingInfo}
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
             <span class="post-date">${escapeHtml(p.date || '')}</span>
