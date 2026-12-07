@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AeroBoard 2011</title>
+<title>AeroBoard2010</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237df9ff'/%3E%3Cstop offset='50%25' stop-color='%230072ff'/%3E%3Cstop offset='100%25' stop-color='%23002b80'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)' stroke='%23ffffff' stroke-width='3'/%3E%3Crect x='8' y='7' width='48' height='22' rx='9' fill='url(%23s)'/%3E%3Ccircle cx='32' cy='35' r='13' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='35' r='4' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -192,10 +192,50 @@
     text-shadow: 0 1px 2px rgba(0,0,0,0.5);
   }
 
-  #forum-screen {
+  #forum-wrapper {
     display: none;
+    position: relative;
+    z-index: 10;
     width: 100%;
     max-width: 900px;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .wall-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 0 4px;
+  }
+
+  .glass-title-heading {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.45);
+    text-shadow: 0 2px 10px rgba(0, 30, 80, 0.35), 0 0 1px rgba(255, 255, 255, 0.7);
+    user-select: none;
+  }
+
+  .online-pill {
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 4px 14px rgba(0, 20, 60, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  }
+
+  #forum-screen {
+    width: 100%;
   }
 
   .customizer-bar {
@@ -415,7 +455,7 @@
       order: 3;
     }
 
-    #forum-screen {
+    #forum-wrapper {
       order: 2;
     }
 
@@ -451,10 +491,9 @@
 
 <div id="auth-screen" class="aero-window">
   <div class="title-bar">
-    <span>AeroBoard — Авторизация</span>
+    <span id="auth-title-text">AeroBoard — Авторизация</span>
     <div class="win-controls">
-      <div class="win-btn"></div>
-      <div class="win-btn close"></div>
+      <button class="win-btn" id="auth-lang-btn" onclick="toggleLang()" title="Switch language / Сменить язык">EN</button>
     </div>
   </div>
   <div class="auth-tabs">
@@ -470,56 +509,66 @@
   </div>
 </div>
 
-<div id="forum-screen" class="aero-window">
-  <div class="title-bar">
-    <span>AeroBoard v3.7 Cloud — Стена (<span id="current-user-display"></span>)</span>
-    <div class="win-controls">
-      <button class="win-btn close" onclick="logout()" title="Выйти из аккаунта">✕</button>
-    </div>
+<div id="forum-wrapper">
+  <div class="wall-header-row">
+    <h1 class="glass-title-heading">AeroBoard</h1>
+    <div class="online-pill"><span id="online-label">Онлайн:</span> <span id="online-count">1</span></div>
   </div>
 
-  <div class="customizer-bar">
-    <div class="customizer-group">
-      <label>Фон:</label>
-      <select id="bg-preset" class="aero-select" onchange="changeBgPreset()">
-        <option value="linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc)">Frutiger Blue</option>
-        <option value="linear-gradient(135deg, #11998e, #38ef7d)">Aero Green</option>
-        <option value="linear-gradient(135deg, #ff512f, #dd2476)">Sunset Glass</option>
-        <option value="linear-gradient(135deg, #0f2027, #203a43, #2c5364)">Deep Ocean</option>
-      </select>
-    </div>
-    <div class="customizer-group">
-      <input type="text" id="custom-bg-url" class="aero-input" placeholder="URL картинки фона..." style="padding: 5px 8px; width: 170px;">
-      <button class="aero-btn" style="padding: 5px 10px;" onclick="setCustomBg()">OK</button>
-    </div>
-    <div class="customizer-group">
-      <label>Частицы:</label>
-      <select id="particle-type" class="aero-select" onchange="changeParticleType()">
-        <option value="bubbles">Пузыри</option>
-        <option value="snow">Снег</option>
-        <option value="matrix">Матрица</option>
-        <option value="stars">Искры</option>
-        <option value="none">Выкл</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="forum-content">
-    <div class="post-form">
-      <textarea id="post-textarea" class="aero-input" placeholder="Напишите сообщение на стену..."></textarea>
-      <div id="mod-alert" class="mod-alert"></div>
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <span class="chat-limit-note" id="posts-counter">Сообщений: 0 / 10</span>
-        <button class="aero-btn" onclick="addPost()">Отправить сообщение</button>
+  <div id="forum-screen" class="aero-window">
+    <div class="title-bar">
+      <span>AeroBoard beta 0.01a — <span id="wall-label">Стена</span> (<span id="current-user-display"></span>)</span>
+      <div class="win-controls">
+        <button class="win-btn close" id="logout-btn" onclick="logout()" title="Выйти из аккаунта">✕</button>
       </div>
     </div>
 
-    <div class="chat-toolbar">
-      <input type="text" id="chat-filter-input" class="aero-input chat-filter-input" placeholder="Поиск по тексту или автору..." oninput="renderPosts()">
-      <button class="aero-btn danger" id="clear-chat-btn" style="display: none;" onclick="clearAllPosts()">Очистить чат</button>
+    <div class="customizer-bar">
+      <div class="customizer-group">
+        <label id="bg-label">Фон:</label>
+        <select id="bg-preset" class="aero-select" onchange="changeBgPreset()">
+          <option value="linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc)">Frutiger Blue</option>
+          <option value="linear-gradient(135deg, #11998e, #38ef7d)">Aero Green</option>
+          <option value="linear-gradient(135deg, #ff512f, #dd2476)">Sunset Glass</option>
+          <option value="linear-gradient(135deg, #0f2027, #203a43, #2c5364)">Deep Ocean</option>
+        </select>
+      </div>
+      <div class="customizer-group">
+        <input type="text" id="custom-bg-url" class="aero-input" placeholder="URL картинки фона..." style="padding: 5px 8px; width: 170px;">
+        <button class="aero-btn" style="padding: 5px 10px;" onclick="setCustomBg()">OK</button>
+      </div>
+      <div class="customizer-group">
+        <label id="particles-label">Частицы:</label>
+        <select id="particle-type" class="aero-select" onchange="changeParticleType()">
+          <option value="bubbles" id="opt-bubbles">Пузыри</option>
+          <option value="snow" id="opt-snow">Снег</option>
+          <option value="matrix" id="opt-matrix">Матрица</option>
+          <option value="stars" id="opt-stars">Искры</option>
+          <option value="none" id="opt-none">Выкл</option>
+        </select>
+      </div>
+      <div class="customizer-group">
+        <button class="aero-btn" id="lang-btn" style="padding: 5px 10px;" onclick="toggleLang()">EN</button>
+      </div>
     </div>
 
-    <div class="posts-list" id="posts-container">Загрузка сообщений из БД...</div>
+    <div class="forum-content">
+      <div class="post-form">
+        <textarea id="post-textarea" class="aero-input" placeholder="Напишите сообщение на стену..."></textarea>
+        <div id="mod-alert" class="mod-alert"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="chat-limit-note" id="posts-counter">Сообщений: 0 / 30</span>
+          <button class="aero-btn" id="send-post-btn" onclick="addPost()">Отправить сообщение</button>
+        </div>
+      </div>
+
+      <div class="chat-toolbar">
+        <input type="text" id="chat-filter-input" class="aero-input chat-filter-input" placeholder="Поиск по тексту или автору..." oninput="renderPosts()">
+        <button class="aero-btn danger" id="clear-chat-btn" style="display: none;" onclick="clearAllPosts()">Очистить чат</button>
+      </div>
+
+      <div class="posts-list" id="posts-container">Загрузка сообщений из БД...</div>
+    </div>
   </div>
 </div>
 
@@ -534,15 +583,15 @@
     <div class="track-info" id="track-title">01. Frutiger Chillwave.mp3</div>
     <audio id="audio-player"></audio>
     <div class="player-controls">
-      <button class="aero-btn" onclick="prevTrack()" title="Назад">⏮</button>
+      <button class="aero-btn" id="prev-btn" onclick="prevTrack()" title="Назад">⏮</button>
       <button class="aero-btn" id="play-btn" onclick="togglePlay()">▶</button>
-      <button class="aero-btn" onclick="nextTrack()" title="Вперёд">⏭</button>
+      <button class="aero-btn" id="next-btn" onclick="nextTrack()" title="Вперёд">⏭</button>
       <button class="aero-btn" id="repeat-btn" onclick="toggleRepeat()" title="Повтор трека">🔁</button>
-      <button class="aero-btn danger" onclick="removeCurrentTrack()" title="Удалить трек из списка">🗑</button>
+      <button class="aero-btn danger" id="del-track-btn" onclick="removeCurrentTrack()" title="Удалить трек из списка">🗑</button>
     </div>
     <div class="add-music-row">
       <input type="file" id="local-audio-input" accept=".mp3,audio/mpeg" multiple style="display: none;" onchange="handleLocalAudio(event)">
-      <button class="aero-btn" onclick="document.getElementById('local-audio-input').click()">+ Добавить MP3</button>
+      <button class="aero-btn" id="add-mp3-btn" onclick="document.getElementById('local-audio-input').click()">+ Добавить MP3</button>
     </div>
     <div class="volume-row">
       <span>Vol:</span>
@@ -553,14 +602,186 @@
 
 <script>
   const DB_URL = 'https://aeroboard2010-default-rtdb.europe-west1.firebasedatabase.app';
-  const MAX_POSTS = 10;
+  const MAX_POSTS = 30;
+  const ONLINE_TIMEOUT_MS = 30000;
+
+  const I18N = {
+    ru: {
+      langBtn: 'EN',
+      authTitle: 'AeroBoard — Авторизация',
+      tabLogin: 'Вход',
+      tabRegister: 'Регистрация',
+      loginDesc: 'Войдите в свой аккаунт для доступа к форуму.',
+      registerDesc: 'Создайте новый аккаунт пользователя.',
+      loginPlaceholder: 'Логин...',
+      passwordPlaceholder: 'Пароль...',
+      loginBtn: 'Войти',
+      registerBtn: 'Зарегистрироваться',
+      fillCreds: 'Заполните логин и пароль!',
+      wrongCreds: 'Неверный логин или пароль!',
+      loginTaken: 'Этот логин уже занят!',
+      shortPass: 'Пароль должен быть от 4 символов!',
+      dbError: 'Нет связи с базой данных. Проверьте правила Firebase.',
+      wallLabel: 'Стена',
+      onlineLabel: 'Онлайн:',
+      logoutTitle: 'Выйти из аккаунта',
+      bgLabel: 'Фон:',
+      customBgPlaceholder: 'URL картинки фона...',
+      particlesLabel: 'Частицы:',
+      optBubbles: 'Пузыри',
+      optSnow: 'Снег',
+      optMatrix: 'Матрица',
+      optStars: 'Искры',
+      optNone: 'Выкл',
+      postPlaceholder: 'Напишите сообщение на стену...',
+      postsCounter: (n, max) => `Сообщений: ${n} / ${max}`,
+      sendPost: 'Отправить сообщение',
+      filterPlaceholder: 'Поиск по тексту или автору...',
+      clearChat: 'Очистить чат',
+      confirmClear: 'Удалить вообще все сообщения из чата?',
+      loadingPosts: 'Загрузка сообщений из БД...',
+      noResults: 'По запросу ничего не найдено.',
+      noPosts: 'Сообщений пока нет. Напишите первым!',
+      deletePost: 'Удалить',
+      blockedAlert: 'Сообщение заблокировано: обнаружены запрещённые слова (RU/EN). Обычный мат разрешён.',
+      sendError: 'Не удалось отправить сообщение в БД.',
+      deleteError: 'Ошибка удаления поста.',
+      clearError: 'Ошибка очистки чата.',
+      noTrack: 'MP3 не выбран',
+      minTitle: 'Свернуть/развернуть плеер',
+      prevTitle: 'Назад',
+      nextTitle: 'Вперёд',
+      repeatTitle: 'Повтор трека',
+      delTrackTitle: 'Удалить трек из списка',
+      addMp3: '+ Добавить MP3'
+    },
+    en: {
+      langBtn: 'RU',
+      authTitle: 'AeroBoard — Sign In',
+      tabLogin: 'Login',
+      tabRegister: 'Register',
+      loginDesc: 'Sign in to your account to access the board.',
+      registerDesc: 'Create a new user account.',
+      loginPlaceholder: 'Username...',
+      passwordPlaceholder: 'Password...',
+      loginBtn: 'Sign In',
+      registerBtn: 'Register',
+      fillCreds: 'Enter both username and password!',
+      wrongCreds: 'Invalid username or password!',
+      loginTaken: 'This username is already taken!',
+      shortPass: 'Password must be at least 4 characters!',
+      dbError: 'Database connection error. Check Firebase rules.',
+      wallLabel: 'Wall',
+      onlineLabel: 'Online:',
+      logoutTitle: 'Log out',
+      bgLabel: 'Theme:',
+      customBgPlaceholder: 'Background image URL...',
+      particlesLabel: 'Particles:',
+      optBubbles: 'Bubbles',
+      optSnow: 'Snow',
+      optMatrix: 'Matrix',
+      optStars: 'Sparks',
+      optNone: 'Off',
+      postPlaceholder: 'Write a message on the wall...',
+      postsCounter: (n, max) => `Messages: ${n} / ${max}`,
+      sendPost: 'Post message',
+      filterPlaceholder: 'Search by text or author...',
+      clearChat: 'Clear chat',
+      confirmClear: 'Delete all messages from the chat?',
+      loadingPosts: 'Loading messages from database...',
+      noResults: 'No matching messages found.',
+      noPosts: 'No messages yet. Be the first to post!',
+      deletePost: 'Delete',
+      blockedAlert: 'Message blocked: prohibited words detected (RU/EN). Regular profanity is allowed.',
+      sendError: 'Failed to send message to database.',
+      deleteError: 'Failed to delete post.',
+      clearError: 'Failed to clear chat.',
+      noTrack: 'No MP3 selected',
+      minTitle: 'Minimize/restore player',
+      prevTitle: 'Previous',
+      nextTitle: 'Next',
+      repeatTitle: 'Repeat track',
+      delTrackTitle: 'Remove track from playlist',
+      addMp3: '+ Add MP3'
+    }
+  };
+
+  let currentLang = localStorage.getItem('aero_lang') || 'ru';
+  if (!I18N[currentLang]) currentLang = 'ru';
+
+  function t(key, ...args) {
+    const val = I18N[currentLang][key] ?? I18N.ru[key];
+    return typeof val === 'function' ? val(...args) : val;
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = currentLang;
+    document.getElementById('auth-lang-btn').textContent = t('langBtn');
+    document.getElementById('lang-btn').textContent = t('langBtn');
+    document.getElementById('auth-title-text').textContent = t('authTitle');
+    document.getElementById('tab-login').textContent = t('tabLogin');
+    document.getElementById('tab-register').textContent = t('tabRegister');
+    document.getElementById('auth-desc').textContent = authMode === 'login' ? t('loginDesc') : t('registerDesc');
+    document.getElementById('login-input').placeholder = t('loginPlaceholder');
+    document.getElementById('password-input').placeholder = t('passwordPlaceholder');
+    document.getElementById('auth-submit-btn').textContent = authMode === 'login' ? t('loginBtn') : t('registerBtn');
+    document.getElementById('wall-label').textContent = t('wallLabel');
+    document.getElementById('online-label').textContent = t('onlineLabel');
+    document.getElementById('logout-btn').title = t('logoutTitle');
+    document.getElementById('bg-label').textContent = t('bgLabel');
+    document.getElementById('custom-bg-url').placeholder = t('customBgPlaceholder');
+    document.getElementById('particles-label').textContent = t('particlesLabel');
+    document.getElementById('opt-bubbles').textContent = t('optBubbles');
+    document.getElementById('opt-snow').textContent = t('optSnow');
+    document.getElementById('opt-matrix').textContent = t('optMatrix');
+    document.getElementById('opt-stars').textContent = t('optStars');
+    document.getElementById('opt-none').textContent = t('optNone');
+    document.getElementById('post-textarea').placeholder = t('postPlaceholder');
+    document.getElementById('send-post-btn').textContent = t('sendPost');
+    document.getElementById('chat-filter-input').placeholder = t('filterPlaceholder');
+    document.getElementById('clear-chat-btn').textContent = t('clearChat');
+    document.getElementById('min-player-btn').title = t('minTitle');
+    document.getElementById('prev-btn').title = t('prevTitle');
+    document.getElementById('next-btn').title = t('nextTitle');
+    document.getElementById('repeat-btn').title = t('repeatTitle');
+    document.getElementById('del-track-btn').title = t('delTrackTitle');
+    document.getElementById('add-mp3-btn').textContent = t('addMp3');
+
+    const counterEl = document.getElementById('posts-counter');
+    if (counterEl) counterEl.textContent = t('postsCounter', posts.length, MAX_POSTS);
+
+    const modAlert = document.getElementById('mod-alert');
+    if (modAlert && modAlert.style.display === 'block') {
+      modAlert.textContent = t('blockedAlert');
+    }
+
+    if (!playlist.length) {
+      document.getElementById('track-title').textContent = t('noTrack');
+    }
+
+    if (currentUser) {
+      renderPosts();
+    }
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'ru' ? 'en' : 'ru';
+    localStorage.setItem('aero_lang', currentLang);
+    applyLanguage();
+  }
 
   let authMode = 'login';
   let currentUser = JSON.parse(localStorage.getItem('aero_current_user')) || null;
+  let sessionId = sessionStorage.getItem('aero_session_id');
+  if (!sessionId) {
+    sessionId = 'sess_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+    sessionStorage.setItem('aero_session_id', sessionId);
+  }
+
   let posts = [];
   let pollInterval = null;
+  let presenceInterval = null;
 
-  // Блокировщик тяжёлых запрещённых слов/тем (RU + EN), без блокировки обычного мата
   const blockedWordsPatterns = [
     /\bc[\s._-]*p\b/i,
     /\bc[\s._-]*s[\s._-]*a[\s._-]*m\b/i,
@@ -613,6 +834,55 @@
     if (!res.ok) throw new Error('Ошибка удаления');
   }
 
+  async function updatePresence() {
+    if (!currentUser) return;
+    const now = Date.now();
+    try {
+      await dbPut(`presence/${sessionId}`, {
+        user: currentUser.username,
+        lastSeen: now
+      });
+      const raw = await dbGet('presence');
+      let activeCount = 0;
+      if (raw) {
+        const staleKeys = [];
+        Object.entries(raw).forEach(([key, entry]) => {
+          if (entry && typeof entry.lastSeen === 'number' && now - entry.lastSeen <= ONLINE_TIMEOUT_MS) {
+            activeCount++;
+          } else {
+            staleKeys.push(key);
+          }
+        });
+        if (staleKeys.length) {
+          await Promise.all(staleKeys.map(k => dbDelete(`presence/${k}`).catch(() => {})));
+        }
+      }
+      const el = document.getElementById('online-count');
+      if (el) el.textContent = String(Math.max(1, activeCount));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function startPresenceLoop() {
+    stopPresenceLoop();
+    updatePresence();
+    presenceInterval = setInterval(updatePresence, 10000);
+  }
+
+  function stopPresenceLoop() {
+    if (presenceInterval) {
+      clearInterval(presenceInterval);
+      presenceInterval = null;
+    }
+  }
+
+  window.addEventListener('beforeunload', () => {
+    if (currentUser && navigator.sendBeacon) {
+      navigator.sendBeacon(`${DB_URL}/presence/${sessionId}.json`, '');
+    }
+  });
+
   async function ensureAdminInDb() {
     try {
       const admin = await dbGet('users/Hiperbola');
@@ -632,13 +902,13 @@
     if (mode === 'login') {
       document.getElementById('tab-login').classList.add('active');
       document.getElementById('tab-register').classList.remove('active');
-      document.getElementById('auth-desc').textContent = 'Войдите в свой аккаунт для доступа к форуму.';
-      document.getElementById('auth-submit-btn').textContent = 'Войти';
+      document.getElementById('auth-desc').textContent = t('loginDesc');
+      document.getElementById('auth-submit-btn').textContent = t('loginBtn');
     } else {
       document.getElementById('tab-register').classList.add('active');
       document.getElementById('tab-login').classList.remove('active');
-      document.getElementById('auth-desc').textContent = 'Создайте новый аккаунт пользователя.';
-      document.getElementById('auth-submit-btn').textContent = 'Зарегистрироваться';
+      document.getElementById('auth-desc').textContent = t('registerDesc');
+      document.getElementById('auth-submit-btn').textContent = t('registerBtn');
     }
   }
 
@@ -654,7 +924,7 @@
     const pass = document.getElementById('password-input').value.trim();
 
     if (!login || !pass) {
-      showAuthMsg('Заполните логин и пароль!');
+      showAuthMsg(t('fillCreds'));
       return;
     }
 
@@ -669,15 +939,15 @@
           localStorage.setItem('aero_current_user', JSON.stringify(currentUser));
           checkAuth();
         } else {
-          showAuthMsg('Неверный логин или пароль!');
+          showAuthMsg(t('wrongCreds'));
         }
       } else {
         if (existingUser) {
-          showAuthMsg('Этот логин уже занят!');
+          showAuthMsg(t('loginTaken'));
           return;
         }
         if (pass.length < 4) {
-          showAuthMsg('Пароль должен быть от 4 символов!');
+          showAuthMsg(t('shortPass'));
           return;
         }
         const isAdminAccount = (login === 'Hiperbola' && pass === 'matrix999');
@@ -687,26 +957,28 @@
         checkAuth();
       }
     } catch (err) {
-      showAuthMsg('Нет связи с базой данных. Проверьте правила Firebase.');
+      showAuthMsg(t('dbError'));
     }
   }
 
   function checkAuth() {
     if (currentUser) {
       document.getElementById('auth-screen').style.display = 'none';
-      document.getElementById('forum-screen').style.display = 'block';
+      document.getElementById('forum-wrapper').style.display = 'flex';
       const userLabel = currentUser.isAdmin ? `${currentUser.username} [ADMIN]` : currentUser.username;
       document.getElementById('current-user-display').textContent = userLabel;
       document.getElementById('clear-chat-btn').style.display = currentUser.isAdmin ? 'inline-block' : 'none';
+      startPresenceLoop();
       loadPostsFromDb();
       if (!pollInterval) {
         pollInterval = setInterval(loadPostsFromDb, 4000);
       }
     } else {
       document.getElementById('auth-screen').style.display = 'block';
-      document.getElementById('forum-screen').style.display = 'none';
+      document.getElementById('forum-wrapper').style.display = 'none';
       document.getElementById('login-input').value = '';
       document.getElementById('password-input').value = '';
+      stopPresenceLoop();
       if (pollInterval) {
         clearInterval(pollInterval);
         pollInterval = null;
@@ -714,7 +986,13 @@
     }
   }
 
-  function logout() {
+  async function logout() {
+    stopPresenceLoop();
+    try {
+      await dbDelete(`presence/${sessionId}`);
+    } catch (e) {
+      console.error(e);
+    }
     localStorage.removeItem('aero_current_user');
     currentUser = null;
     checkAuth();
@@ -751,7 +1029,7 @@
     container.innerHTML = '';
 
     if (counterEl) {
-      counterEl.textContent = `Сообщений: ${posts.length} / ${MAX_POSTS}`;
+      counterEl.textContent = t('postsCounter', posts.length, MAX_POSTS);
     }
 
     const filtered = query
@@ -763,8 +1041,8 @@
 
     if (filtered.length === 0) {
       container.innerHTML = query
-        ? '<div class="post-card">По запросу ничего не найдено.</div>'
-        : '<div class="post-card">Сообщений пока нет. Напишите первым!</div>';
+        ? `<div class="post-card">${t('noResults')}</div>`
+        : `<div class="post-card">${t('noPosts')}</div>`;
       return;
     }
 
@@ -773,7 +1051,7 @@
       card.className = 'post-card';
       const badge = p.isAdmin ? '<span class="admin-badge">Admin</span>' : '';
       const deleteBtn = (currentUser && currentUser.isAdmin)
-        ? `<button class="aero-btn danger" onclick="deletePost('${p.id}')">Удалить</button>`
+        ? `<button class="aero-btn danger" onclick="deletePost('${p.id}')">${t('deletePost')}</button>`
         : '';
 
       card.innerHTML = `
@@ -809,13 +1087,14 @@
     if (!text || !currentUser) return;
 
     if (hasBlockedWords(text)) {
-      showModAlert('Сообщение заблокировано: обнаружены запрещённые слова (RU/EN). Обычный мат разрешён.');
+      showModAlert(t('blockedAlert'));
       return;
     }
     hideModAlert();
 
     const now = new Date();
-    const dateStr = now.toLocaleDateString('ru-RU') + ', ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const locale = currentLang === 'en' ? 'en-US' : 'ru-RU';
+    const dateStr = now.toLocaleDateString(locale) + ', ' + now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 
     const newPost = {
       author: currentUser.username,
@@ -830,7 +1109,7 @@
       textarea.value = '';
       await loadPostsFromDb();
     } catch (err) {
-      alert('Не удалось отправить сообщение в БД.');
+      alert(t('sendError'));
     }
   }
 
@@ -840,18 +1119,18 @@
       await dbDelete(`posts/${id}`);
       await loadPostsFromDb();
     } catch (err) {
-      alert('Ошибка удаления поста.');
+      alert(t('deleteError'));
     }
   }
 
   async function clearAllPosts() {
     if (!currentUser || !currentUser.isAdmin) return;
-    if (!confirm('Удалить вообще все сообщения из чата?')) return;
+    if (!confirm(t('confirmClear'))) return;
     try {
       await dbDelete('posts');
       await loadPostsFromDb();
     } catch (err) {
-      alert('Ошибка очистки чата.');
+      alert(t('clearError'));
     }
   }
 
@@ -861,29 +1140,70 @@
     })[m]);
   }
 
-  function changeBgPreset() {
-    const val = document.getElementById('bg-preset').value;
-    document.body.style.backgroundImage = val;
-    localStorage.setItem('aero_bg', val);
-  }
+  const bgSelect = document.getElementById('bg-preset');
+  const customBgInput = document.getElementById('custom-bg-url');
 
-  function setCustomBg() {
-    const url = document.getElementById('custom-bg-url').value.trim();
-    if (url) {
-      const bgVal = `url('${url}')`;
-      document.body.style.backgroundImage = bgVal;
-      localStorage.setItem('aero_bg', bgVal);
+  function applyBackgroundState() {
+    const savedBg = localStorage.getItem('aero_bg');
+    const savedPreset = localStorage.getItem('aero_bg_preset');
+    const savedCustomUrl = localStorage.getItem('aero_bg_custom_url');
+
+    if (savedCustomUrl) {
+      customBgInput.value = savedCustomUrl;
+    }
+
+    if (savedBg) {
+      document.body.style.background = savedBg;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+      const matchingOption = Array.from(bgSelect.options).find(opt => opt.value === savedBg);
+      if (matchingOption) {
+        bgSelect.value = matchingOption.value;
+      } else if (savedPreset) {
+        const presetOpt = Array.from(bgSelect.options).find(opt => opt.value === savedPreset);
+        if (presetOpt) bgSelect.value = presetOpt.value;
+      }
+    } else if (savedPreset) {
+      const presetOpt = Array.from(bgSelect.options).find(opt => opt.value === savedPreset);
+      if (presetOpt) {
+        bgSelect.value = presetOpt.value;
+        document.body.style.background = presetOpt.value;
+        document.body.style.backgroundAttachment = 'fixed';
+      }
     }
   }
 
-  const savedBg = localStorage.getItem('aero_bg');
-  if (savedBg) document.body.style.backgroundImage = savedBg;
+  function changeBgPreset() {
+    const val = bgSelect.value;
+    document.body.style.background = val;
+    document.body.style.backgroundAttachment = 'fixed';
+    localStorage.setItem('aero_bg', val);
+    localStorage.setItem('aero_bg_preset', val);
+    localStorage.removeItem('aero_bg_custom_url');
+  }
+
+  function setCustomBg() {
+    const url = customBgInput.value.trim();
+    if (!url) return;
+    const safeUrl = url.replace(/'/g, '%27');
+    const bgVal = `url('${safeUrl}') center / cover fixed no-repeat`;
+    document.body.style.background = bgVal;
+    localStorage.setItem('aero_bg', bgVal);
+    localStorage.setItem('aero_bg_custom_url', url);
+  }
+
+  applyBackgroundState();
 
   const canvas = document.getElementById('particle-canvas');
   const ctx = canvas.getContext('2d');
+  const particleSelect = document.getElementById('particle-type');
   let particles = [];
-  let particleType = localStorage.getItem('aero_particles') || 'bubbles';
-  document.getElementById('particle-type').value = particleType;
+  let particleType = localStorage.getItem('aero_particles');
+  if (!particleType || !Array.from(particleSelect.options).some(o => o.value === particleType)) {
+    particleType = 'bubbles';
+  }
+  particleSelect.value = particleType;
 
   function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -909,7 +1229,7 @@
   }
 
   function changeParticleType() {
-    particleType = document.getElementById('particle-type').value;
+    particleType = particleSelect.value;
     localStorage.setItem('aero_particles', particleType);
     initParticles();
   }
@@ -978,7 +1298,7 @@
   function loadTrack(index) {
     if (!playlist.length) {
       audio.removeAttribute('src');
-      trackTitle.textContent = 'MP3 не выбран';
+      trackTitle.textContent = t('noTrack');
       playBtn.textContent = '▶';
       return;
     }
@@ -1065,9 +1385,9 @@
   loadTrack(currentTrackIndex);
   audio.volume = 0.5;
 
+  applyLanguage();
   ensureAdminInDb();
   checkAuth();
 </script>
 </body>
 </html>
-
