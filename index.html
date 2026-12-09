@@ -234,6 +234,53 @@
     text-shadow: 0 1px 2px rgba(0,0,0,0.5);
   }
 
+  #ban-fullscreen-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: radial-gradient(circle at center, rgba(110, 0, 18, 0.96), rgba(15, 0, 5, 0.99));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+  }
+
+  #ban-fullscreen-overlay.open {
+    display: flex;
+  }
+
+  .ban-full-card {
+    width: 100%;
+    max-width: 520px;
+    background: rgba(35, 0, 10, 0.85);
+    border: 2px solid rgba(255, 95, 115, 0.85);
+    border-radius: 16px;
+    box-shadow: 0 0 50px rgba(255, 20, 60, 0.45);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .ban-full-body {
+    padding: 26px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ban-reason-box {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 140, 160, 0.55);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #ffe6ec;
+    text-align: left;
+    word-break: break-word;
+  }
+
   #forum-wrapper {
     display: none;
     position: relative;
@@ -412,7 +459,7 @@
 
   #admin-users-sidebar {
     display: none;
-    width: 225px;
+    width: 245px;
     flex-shrink: 0;
   }
 
@@ -459,19 +506,19 @@
     flex-shrink: 0;
   }
 
-  #settings-modal {
+  .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 50;
-    background: rgba(0, 10, 25, 0.55);
+    z-index: 60;
+    background: rgba(0, 10, 25, 0.58);
     backdrop-filter: blur(4px);
     justify-content: center;
     align-items: center;
     padding: 16px;
   }
 
-  #settings-modal.open {
+  .modal-backdrop.open {
     display: flex;
   }
 
@@ -496,6 +543,40 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+  }
+
+  .view-profile-card {
+    width: 100%;
+    max-width: 390px;
+  }
+
+  .view-profile-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .view-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0,0,0,0.22);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .view-profile-bio {
+    background: rgba(0,0,0,0.22);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    min-height: 64px;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   .forum-content {
@@ -653,6 +734,11 @@
 
   .post-author {
     font-weight: bold;
+    cursor: pointer;
+  }
+
+  .post-author:hover {
+    text-decoration: underline;
   }
 
   .admin-badge {
@@ -804,6 +890,23 @@
 
 <canvas id="particle-canvas"></canvas>
 
+<div id="ban-fullscreen-overlay">
+  <div class="ban-full-card">
+    <div class="title-bar" style="background: linear-gradient(180deg, rgba(255,90,110,0.7), rgba(140,0,25,0.85));">
+      <span id="ban-screen-title">АККАУНТ ЗАБЛОКИРОВАН</span>
+    </div>
+    <div class="ban-full-body">
+      <div style="font-size: 22px; font-weight: 800; color: #ff8fa3;" id="ban-screen-heading">Ваш аккаунт заблокирован</div>
+      <div style="font-size: 13px; opacity: 0.9;"><span id="ban-screen-user-label">Аккаунт:</span> <strong id="ban-screen-username"></strong></div>
+      <div>
+        <div class="field-label" style="margin-bottom:6px;" id="ban-screen-msg-label">Сообщение администратора:</div>
+        <div class="ban-reason-box" id="ban-screen-message"></div>
+      </div>
+      <button class="aero-btn" id="ban-screen-back-btn" onclick="closeBanScreen()">Вернуться ко входу</button>
+    </div>
+  </div>
+</div>
+
 <div id="auth-screen" class="aero-window">
   <div class="title-bar">
     <span id="auth-title-text">AeroBoard — Авторизация</span>
@@ -941,7 +1044,54 @@
   </div>
 </div>
 
-<div id="settings-modal" onclick="if(event.target===this)closeSettingsModal()">
+<div id="view-profile-modal" class="modal-backdrop" onclick="if(event.target===this)closeViewProfileModal()">
+  <div class="aero-window view-profile-card">
+    <div class="title-bar">
+      <span id="view-profile-title">Профиль пользователя</span>
+      <div class="win-controls">
+        <button class="win-btn close" onclick="closeViewProfileModal()">✕</button>
+      </div>
+    </div>
+    <div class="view-profile-body">
+      <div class="view-profile-header">
+        <div class="avatar-square" id="view-profile-avatar">?</div>
+        <div style="min-width:0;flex:1;">
+          <div id="view-profile-nick" style="font-weight:bold;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+          <div id="view-profile-mood" style="font-size:12px;opacity:0.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+        </div>
+      </div>
+      <div>
+        <div class="field-label" id="view-profile-bio-label">Описание</div>
+        <div class="view-profile-bio" id="view-profile-bio"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="admin-ban-modal" class="modal-backdrop" onclick="if(event.target===this)closeBanModal()">
+  <div class="aero-window view-profile-card">
+    <div class="title-bar">
+      <span id="ban-modal-title">Бан аккаунта</span>
+      <div class="win-controls">
+        <button class="win-btn close" onclick="closeBanModal()">✕</button>
+      </div>
+    </div>
+    <div class="view-profile-body">
+      <div style="font-size:13px;"><span id="ban-target-label">Пользователь:</span> <strong id="ban-target-nick"></strong></div>
+      <div id="ban-current-status" style="font-size:12px;color:#ffb3c1;"></div>
+      <div>
+        <label class="field-label" id="ban-msg-label">Сообщение от админа (увидит забаненный)</label>
+        <textarea id="ban-reason-input" class="aero-input" style="width:100%;min-height:78px;resize:vertical;" maxlength="240" placeholder="Причина блокировки..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" class="aero-btn" id="unban-user-btn" style="display:none;" onclick="unbanTargetUser()">Разбанить</button>
+        <button type="button" class="aero-btn danger" style="padding:8px 14px;font-size:13px;" id="confirm-ban-btn" onclick="banTargetUser()">Забанить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="settings-modal" class="modal-backdrop" onclick="if(event.target===this)closeSettingsModal()">
   <div class="aero-window settings-window">
     <div class="title-bar">
       <span id="settings-modal-title">Настройки AeroBoard beta 0.2</span>
@@ -1099,6 +1249,23 @@
       bioLabel: 'Описание',
       saveProfile: 'Сохранить профиль',
       profileSaved: 'Сохранено!',
+      viewProfileTitle: 'Профиль пользователя',
+      viewProfileBioLabel: 'Описание',
+      viewProfileNoBio: 'Описание не указано.',
+      banModalTitle: 'Бан аккаунта',
+      banTargetLabel: 'Пользователь:',
+      banStatusActive: 'Сейчас аккаунт ЗАБЛОКИРОВАН',
+      banStatusInactive: 'Сейчас аккаунт активен',
+      banMsgLabel: 'Сообщение от админа (увидит забаненный)',
+      banPlaceholder: 'Причина блокировки...',
+      banDefaultMsg: 'Ваш аккаунт заблокирован администратором.',
+      banBtn: 'Забанить',
+      unbanBtn: 'Разбанить',
+      banScreenTitle: 'АККАУНТ ЗАБЛОКИРОВАН',
+      banScreenHeading: 'Ваш аккаунт заблокирован',
+      banScreenUserLabel: 'Аккаунт:',
+      banScreenMsgLabel: 'Сообщение администратора:',
+      banScreenBackBtn: 'Вернуться ко входу',
       friendPlaceholder: 'Ник друга...',
       sendReqTitle: 'Отправить запрос в друзья',
       reqSent: 'Запрос отправлен!',
@@ -1190,6 +1357,23 @@
       bioLabel: 'Bio',
       saveProfile: 'Save profile',
       profileSaved: 'Saved!',
+      viewProfileTitle: 'User Profile',
+      viewProfileBioLabel: 'Bio',
+      viewProfileNoBio: 'No bio provided.',
+      banModalTitle: 'Account Ban',
+      banTargetLabel: 'User:',
+      banStatusActive: 'Account is currently BANNED',
+      banStatusInactive: 'Account is currently active',
+      banMsgLabel: 'Message from admin (shown to banned user)',
+      banPlaceholder: 'Ban reason...',
+      banDefaultMsg: 'Your account has been banned by an administrator.',
+      banBtn: 'Ban',
+      unbanBtn: 'Unban',
+      banScreenTitle: 'ACCOUNT BANNED',
+      banScreenHeading: 'Your account has been banned',
+      banScreenUserLabel: 'Account:',
+      banScreenMsgLabel: 'Message from administrator:',
+      banScreenBackBtn: 'Back to login',
       friendPlaceholder: 'Friend nickname...',
       sendReqTitle: 'Send friend request',
       reqSent: 'Friend request sent!',
@@ -1334,6 +1518,19 @@
     document.getElementById('mood-label').textContent = t('moodLabel');
     document.getElementById('bio-label').textContent = t('bioLabel');
     document.getElementById('save-profile-btn').textContent = t('saveProfile');
+    document.getElementById('view-profile-title').textContent = t('viewProfileTitle');
+    document.getElementById('view-profile-bio-label').textContent = t('viewProfileBioLabel');
+    document.getElementById('ban-modal-title').textContent = t('banModalTitle');
+    document.getElementById('ban-target-label').textContent = t('banTargetLabel');
+    document.getElementById('ban-msg-label').textContent = t('banMsgLabel');
+    document.getElementById('ban-reason-input').placeholder = t('banPlaceholder');
+    document.getElementById('confirm-ban-btn').textContent = t('banBtn');
+    document.getElementById('unban-user-btn').textContent = t('unbanBtn');
+    document.getElementById('ban-screen-title').textContent = t('banScreenTitle');
+    document.getElementById('ban-screen-heading').textContent = t('banScreenHeading');
+    document.getElementById('ban-screen-user-label').textContent = t('banScreenUserLabel');
+    document.getElementById('ban-screen-msg-label').textContent = t('banScreenMsgLabel');
+    document.getElementById('ban-screen-back-btn').textContent = t('banScreenBackBtn');
     document.getElementById('add-friend-input').placeholder = t('friendPlaceholder');
     document.getElementById('add-friend-btn').title = t('sendReqTitle');
     document.getElementById('incoming-requests-title').textContent = t('incomingRequestsTitle');
@@ -1406,6 +1603,8 @@
   let posts = [];
   let knownUsers = [];
   let usersProfilesMap = {};
+  let bannedUsersMap = {};
+  let banModalTargetUser = '';
   let onlineUsernames = new Set();
   let friendsList = [];
   let incomingFriendRequests = [];
@@ -1451,6 +1650,83 @@
       el.innerHTML = `<img src="${clean}" alt="" onerror="this.parentElement.textContent='${escapeHtml(initial)}'">`;
     } else {
       el.textContent = initial;
+    }
+  }
+
+  function openUserProfileModal(username) {
+    const cleanName = String(username || '').trim();
+    if (!cleanName) return;
+    const prof = getUserProfile(cleanName);
+    renderAvatarInto(document.getElementById('view-profile-avatar'), prof.avatar, cleanName);
+    const nickEl = document.getElementById('view-profile-nick');
+    nickEl.textContent = cleanName;
+    nickEl.style.color = prof.nickColor || '#ffffff';
+    document.getElementById('view-profile-mood').textContent = prof.mood || '';
+    document.getElementById('view-profile-bio').textContent = prof.bio || t('viewProfileNoBio');
+    document.getElementById('view-profile-modal').classList.add('open');
+  }
+
+  function closeViewProfileModal() {
+    document.getElementById('view-profile-modal').classList.remove('open');
+  }
+
+  function showBanScreen(username, message) {
+    document.getElementById('ban-screen-username').textContent = username;
+    document.getElementById('ban-screen-message').textContent = message || t('banDefaultMsg');
+    document.getElementById('ban-fullscreen-overlay').classList.add('open');
+  }
+
+  function closeBanScreen() {
+    document.getElementById('ban-fullscreen-overlay').classList.remove('open');
+  }
+
+  function openBanModal(username) {
+    if (!currentUser || !currentUser.isAdmin) return;
+    banModalTargetUser = String(username || '').trim();
+    if (!banModalTargetUser) return;
+    const key = banModalTargetUser.toLowerCase();
+    const existingBan = bannedUsersMap[key];
+    document.getElementById('ban-target-nick').textContent = banModalTargetUser;
+    document.getElementById('ban-current-status').textContent = existingBan ? t('banStatusActive') : t('banStatusInactive');
+    document.getElementById('ban-reason-input').value = existingBan ? (existingBan.message || '') : '';
+    document.getElementById('unban-user-btn').style.display = existingBan ? 'inline-block' : 'none';
+    document.getElementById('admin-ban-modal').classList.add('open');
+  }
+
+  function closeBanModal() {
+    banModalTargetUser = '';
+    document.getElementById('admin-ban-modal').classList.remove('open');
+  }
+
+  async function banTargetUser() {
+    if (!currentUser || !currentUser.isAdmin || !banModalTargetUser) return;
+    const msg = document.getElementById('ban-reason-input').value.trim() || t('banDefaultMsg');
+    const key = safeUserKey(banModalTargetUser);
+    try {
+      await dbPut(`bannedUsers/${key}`, {
+        username: banModalTargetUser,
+        message: msg,
+        bannedBy: currentUser.username,
+        timestamp: Date.now()
+      });
+      bannedUsersMap[banModalTargetUser.toLowerCase()] = { username: banModalTargetUser, message: msg };
+      closeBanModal();
+      renderAdminUsersSidebar();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function unbanTargetUser() {
+    if (!currentUser || !currentUser.isAdmin || !banModalTargetUser) return;
+    const key = safeUserKey(banModalTargetUser);
+    try {
+      await dbDelete(`bannedUsers/${key}`);
+      delete bannedUsersMap[banModalTargetUser.toLowerCase()];
+      closeBanModal();
+      renderAdminUsersSidebar();
+    } catch (e) {
+      console.error(e);
     }
   }
 
@@ -1682,7 +1958,7 @@
         const row = document.createElement('div');
         row.className = 'friend-row';
         row.innerHTML = `
-          <span style="font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.fromUser)}</span>
+          <span style="font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;" onclick="openUserProfileModal('${escapeHtml(r.fromUser)}')">${escapeHtml(r.fromUser)}</span>
           <span style="display:flex;gap:4px;flex-shrink:0;">
             <button class="aero-btn active-mode" style="padding:2px 7px;font-size:11px;" onclick="acceptFriendRequest('${escapeHtml(r.fromKey)}', '${escapeHtml(r.fromUser)}')" title="Accept">${escapeHtml(t('acceptReq'))}</button>
             <button class="aero-btn danger" style="padding:2px 7px;font-size:11px;" onclick="declineFriendRequest('${escapeHtml(r.fromKey)}')" title="Decline">${escapeHtml(t('declineReq'))}</button>
@@ -1704,7 +1980,7 @@
       const row = document.createElement('div');
       row.className = 'friend-row';
       row.innerHTML = `
-        <span style="display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer;" onclick="filterByUser('${escapeHtml(nick)}')">
+        <span style="display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer;" onclick="openUserProfileModal('${escapeHtml(nick)}')">
           ${isOnline ? '<span class="online-dot"></span>' : ''}
           <span style="font-weight:bold;color:${escapeHtml(prof.nickColor || '#fff')};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(nick)}</span>
         </span>
@@ -1715,30 +1991,35 @@
   }
 
   const blockedWordsPatterns = [
-    /\bc[\s._-]*p\b/i,
-    /\bc[\s._-]*s[\s._-]*a[\s._-]*m\b/i,
-    /\br[\s._-]*a[\s._-]*p[\s._-]*e+(?:d|ist|s|ing)?\b/i,
-    /\bp[\s._-]*e[\s._-]*d[\s._-]*o+(?:phile|philia|s)?\b/i,
-    /\bs[\s._-]*u[\s._-]*i[\s._-]*c[\s._-]*i[\s._-]*d[\s._-]*e+\b/i,
-    /\bk[\s._-]*y[\s._-]*s\b/i,
-    /\bk[\s._-]*i[\s._-]*l[\s._-]*l[\s\s._-]*y[\s._-]*o[\s._-]*u[\s._-]*r?[\s._-]*s[\s._-]*e[\s._-]*l[\s._-]*f\b/i,
-    /\bи[\s._-]*з[\s._-]*н[\s._-]*а[\s._-]*с[\s._-]*и[\s._-]*л[\s._-]*о[\s._-]*в\w*\b/i,
-    /\bр[\s._-]*е[\s._-]*й[\s._-]*п\w*\b/i,
-    /\bп[\s._-]*е[\s._-]*д[\s._-]*о[\s._-]*ф[\s._-]*и[\s._-]*л\w*\b/i,
-    /\bс[\s._-]*у[\s._-]*и[\s._-]*ц[\s._-]*и[\s._-]*д\w*\b/i,
-    /\bс[\s._-]*а[\s._-]*м[\s._-]*о[\s._-]*у[\s._-]*б[\s._-]*и[\s._-]*й[\s._-]*с[\s._-]*т[\s._-]*в\w*\b/i,
-    /\bв[\s._-]*с[\s._-]*к[\s._-]*р[\s._-]*о[\s._-]*й[\s._-]*с[\s._-]*я\b/i,
-    /\bд[\s._-]*р[\s._-]*а[\s._-]*г[\s._-]*с\w*\b/i,
-    /\bн[\s._-]*а[\s._-]*р[\s._-]*к[\s._-]*о[\s._-]*т[\s._-]*и[\s._-]*к\w*\b/i,
-    /\bг[\s._-]*е[\s._-]*р[\s._-]*о[\s._-]*и[\s._-]*н\w*\b/i,
-    /\bм[\s._-]*е[\s._-]*ф[\s._-]*е[\s._-]*д[\s._-]*р[\s._-]*о[\s._-]*н\w*\b/i,
-    /\bс[\s._-]*о[\s._-]*л[\s._-]*и\b/i,
-    /\bс[\s._-]*ы[\s._-]*р[\s._-]*н\w*[\s._-]*п[\s._-]*и[\s._-]*ц\w*\b/i,
-    /\bc[\s._-]*h[\s._-]*e[\s._-]*e[\s._-]*s[\s._-]*e[\s._-]*p[\s._-]*i[\s._-]*z[\s._-]*z[\s._-]*a\b/i
+    /\bc\s*[._-]*\s*p\b/i,
+    /\bc\s*[._-]*\s*s\s*[._-]*\s*a\s*[._-]*\s*m\b/i,
+    /\bch+i+l+d+\s*p+o+r+n+\b/i,
+    /\br+a+p+e+(?:d|ist|s|ing)?\b/i,
+    /\bp+e+d+o+(?:phile|philia|s)?\b/i,
+    /\bs+u+i+c+i+d+e+\b/i,
+    /\bk+y+s+\b/i,
+    /\bk+i+l+l+\s*y+o+u+r?s+e+l+f+\b/i,
+    /\bd+r+u+g+s*\b/i,
+    /\bh+e+r+o+i+n+\b/i,
+    /\bm+e+t+h+(?:amphetamine)?\b/i,
+    /\bc+o+c+a+i+n+e+\b/i,
+    /\bи+з+н+а+с+и+л+о+в\w*/i,
+    /\bр+е+й+п\w*/i,
+    /\bп+е+д+о+ф+и+л\w*/i,
+    /\bс+у+и+ц+и+д\w*/i,
+    /\bс+а+м+о+у+б+и+й+с+т+в\w*/i,
+    /\bв+с+к+р+о+й+с+я\b/i,
+    /\bд+р+а+г+с\w*/i,
+    /\bн+а+р+к+о+т+и+к\w*/i,
+    /\bг+е+р+о+и+н\w*/i,
+    /\bм+е+ф+е+д+р+о+н\w*/i,
+    /\bс+о+л+и\b/i,
+    /\bс+ы+р+н\w*\s*п+и+ц\w*/i,
+    /\bc+h+e+e+s+e+\s*p+i+z+z+a\b/i
   ];
 
   function hasBlockedWords(text) {
-    return blockedWordsPatterns.some(regex => regex.test(text));
+    return blockedWordsPatterns.some(regex => regex.test(String(text || '')));
   }
 
   function extractPingedNicknames(text) {
@@ -1808,6 +2089,24 @@
     if (!res.ok) throw new Error('Ошибка удаления');
   }
 
+  async function loadBannedUsers() {
+    try {
+      const raw = await dbGet('bannedUsers');
+      const map = {};
+      if (raw && typeof raw === 'object') {
+        Object.entries(raw).forEach(([k, val]) => {
+          const uname = String((val && val.username) || decodeURIComponent(k)).toLowerCase();
+          map[uname] = val || { username: uname, message: t('banDefaultMsg') };
+        });
+      }
+      bannedUsersMap = map;
+      return map;
+    } catch (e) {
+      console.error(e);
+      return bannedUsersMap;
+    }
+  }
+
   function renderAdminUsersSidebar() {
     const sidebar = document.getElementById('admin-users-sidebar');
     const listEl = document.getElementById('admin-users-list');
@@ -1828,40 +2127,28 @@
     combined.forEach(nick => {
       if (nick.toLowerCase() === currentUser.username.toLowerCase()) return;
       const isOnline = onlineUsernames.has(nick);
+      const isBanned = Boolean(bannedUsersMap[nick.toLowerCase()]);
       const isFriend = friendsList.some(f => f.toLowerCase() === nick.toLowerCase());
       const isSent = Boolean(outgoingFriendRequests[safeUserKey(nick)]);
       const mark = isFriend ? '★' : (isSent ? '⏳' : '+');
       const row = document.createElement('div');
       row.className = 'user-nick-item';
       row.innerHTML = `
-        <span class="user-nick-name" onclick="mentionUser('${escapeHtml(nick)}')" title="Вставить @ник">${escapeHtml(nick)}</span>
+        <span class="user-nick-name" style="${isBanned ? 'color:#ff8fa3;text-decoration:line-through;' : ''}" onclick="openUserProfileModal('${escapeHtml(nick)}')" title="Профиль">${escapeHtml(nick)}</span>
         <span style="display:flex;align-items:center;gap:4px;">
           ${isOnline ? '<span class="online-dot" title="Online"></span>' : ''}
           <button class="aero-btn" style="padding:2px 6px;font-size:10px;" onclick="sendFriendRequest('${escapeHtml(nick)}')" title="${escapeHtml(t('sendReqTitle'))}">${mark}</button>
-          <button class="aero-btn" style="padding:2px 6px;font-size:10px;" onclick="filterByUser('${escapeHtml(nick)}')" title="Фильтр по автору">🔍</button>
+          <button class="aero-btn danger" style="padding:2px 6px;font-size:10px;" onclick="openBanModal('${escapeHtml(nick)}')" title="${escapeHtml(t('banModalTitle'))}">🔨</button>
         </span>
       `;
       listEl.appendChild(row);
     });
   }
 
-  function mentionUser(nick) {
-    const ta = document.getElementById('post-textarea');
-    const prefix = ta.value && !ta.value.endsWith(' ') ? ' ' : '';
-    ta.value += `${prefix}@${nick} `;
-    ta.focus();
-  }
-
-  function filterByUser(nick) {
-    const input = document.getElementById('chat-filter-input');
-    input.value = input.value === nick ? '' : nick;
-    renderPosts();
-  }
-
   async function loadUsersList() {
     if (!currentUser) return;
     try {
-      const rawUsers = await dbGet('users');
+      const [rawUsers] = await Promise.all([dbGet('users'), loadBannedUsers()]);
       const set = new Set();
       if (rawUsers && typeof rawUsers === 'object') {
         Object.entries(rawUsers).forEach(([key, val]) => {
@@ -1987,10 +2274,19 @@
     const safeKey = encodeURIComponent(login.replace(/[.#$[\]]/g, '_'));
 
     try {
-      const existingUser = await dbGet(`users/${safeKey}`);
+      const [existingUser, bans] = await Promise.all([
+        dbGet(`users/${safeKey}`),
+        loadBannedUsers()
+      ]);
+
+      const banRecord = bans[login.toLowerCase()];
 
       if (authMode === 'login') {
         if (existingUser && existingUser.password === pass) {
+          if (banRecord && !existingUser.isAdmin) {
+            showBanScreen(login, banRecord.message);
+            return;
+          }
           currentUser = { username: login, isAdmin: Boolean(existingUser.isAdmin) };
           localStorage.setItem('aero_current_user', JSON.stringify(currentUser));
           checkAuth();
@@ -1998,6 +2294,10 @@
           showAuthMsg(t('wrongCreds'));
         }
       } else {
+        if (banRecord) {
+          showBanScreen(login, banRecord.message);
+          return;
+        }
         if (existingUser) {
           showAuthMsg(t('loginTaken'));
           return;
@@ -2048,6 +2348,8 @@
       document.getElementById('admin-users-sidebar').style.display = 'none';
       document.getElementById('welcome-banner').style.display = 'none';
       closeSettingsModal();
+      closeViewProfileModal();
+      closeBanModal();
       document.getElementById('login-input').value = '';
       document.getElementById('password-input').value = '';
       stopPresenceLoop();
@@ -2141,11 +2443,15 @@
         ? `<span class="post-avatar"><img src="${cleanAv}" alt="" onerror="this.parentElement.textContent='${escapeHtml(initial)}'"></span>`
         : `<span class="post-avatar">${escapeHtml(initial)}</span>`;
 
+      const authorClickAttr = disp.isAnonForRecipient
+        ? ''
+        : `onclick="openUserProfileModal('${escapeHtml(p.author)}')" title="Открыть профиль"`;
+
       card.innerHTML = `
         <div class="post-header">
           <div class="post-author-wrap">
             ${avatarHtml}
-            <span class="post-author" style="color:${escapeHtml(prof.nickColor || '#ffffff')};">${escapeHtml(disp.name)}</span>${badge}${pingInfo}
+            <span class="post-author" style="color:${escapeHtml(prof.nickColor || '#ffffff')};" ${authorClickAttr}>${escapeHtml(disp.name)}</span>${badge}${pingInfo}
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
             <span class="post-date">${escapeHtml(p.date || '')}</span>
