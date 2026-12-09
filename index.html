@@ -10,8 +10,48 @@
     --glass-bg: rgba(255, 255, 255, 0.22);
     --glass-border: rgba(255, 255, 255, 0.55);
     --glass-shadow: 0 8px 32px 0 rgba(0, 20, 60, 0.35);
+    --title-bar-bg: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.15) 50%, rgba(0,0,0,0.05) 51%, rgba(255,255,255,0.2) 100%);
+    --btn-bg: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.2) 50%, rgba(0,0,0,0.1) 51%, rgba(255,255,255,0.3) 100%);
+    --post-bg: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.15) 100%);
     --accent: #00d2ff;
     --text-main: #ffffff;
+    --heading-color: rgba(255, 255, 255, 0.48);
+  }
+
+  body.theme-acid {
+    --glass-bg: rgba(8, 18, 10, 0.78);
+    --glass-border: rgba(57, 255, 20, 0.65);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.65);
+    --title-bar-bg: linear-gradient(180deg, rgba(57, 255, 20, 0.32) 0%, rgba(10, 28, 12, 0.85) 100%);
+    --btn-bg: linear-gradient(180deg, rgba(57, 255, 20, 0.35) 0%, rgba(16, 42, 18, 0.8) 100%);
+    --post-bg: linear-gradient(180deg, rgba(20, 48, 22, 0.75) 0%, rgba(8, 20, 10, 0.75) 100%);
+    --accent: #39ff14;
+    --text-main: #e6ffe6;
+    --heading-color: rgba(57, 255, 20, 0.65);
+  }
+
+  body.theme-crimson {
+    --glass-bg: rgba(55, 10, 25, 0.32);
+    --glass-border: rgba(255, 145, 175, 0.6);
+    --glass-shadow: 0 8px 32px 0 rgba(45, 0, 15, 0.45);
+    --title-bar-bg: linear-gradient(180deg, rgba(255,180,200,0.55) 0%, rgba(180,30,70,0.25) 100%);
+    --btn-bg: linear-gradient(180deg, rgba(255,160,185,0.6) 0%, rgba(160,25,60,0.3) 100%);
+    --post-bg: linear-gradient(180deg, rgba(255,150,180,0.32) 0%, rgba(90,10,35,0.25) 100%);
+    --accent: #ff7597;
+    --text-main: #fff5f8;
+    --heading-color: rgba(255, 210, 225, 0.55);
+  }
+
+  body.theme-ocean {
+    --glass-bg: rgba(8, 32, 54, 0.42);
+    --glass-border: rgba(110, 225, 255, 0.55);
+    --glass-shadow: 0 8px 32px 0 rgba(2, 15, 30, 0.55);
+    --title-bar-bg: linear-gradient(180deg, rgba(125,249,255,0.45) 0%, rgba(10,55,90,0.3) 100%);
+    --btn-bg: linear-gradient(180deg, rgba(125,249,255,0.5) 0%, rgba(15,75,115,0.35) 100%);
+    --post-bg: linear-gradient(180deg, rgba(25,95,135,0.45) 0%, rgba(10,35,60,0.35) 100%);
+    --accent: #7df9ff;
+    --text-main: #eefaff;
+    --heading-color: rgba(125, 249, 255, 0.5);
   }
 
   * {
@@ -55,19 +95,19 @@
     -webkit-backdrop-filter: blur(14px) saturate(160%);
     border: 1px solid var(--glass-border);
     border-radius: 14px;
-    box-shadow: var(--glass-shadow), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    box-shadow: var(--glass-shadow), inset 0 1px 1px rgba(255, 255, 255, 0.65);
     overflow: hidden;
   }
 
   .title-bar {
-    background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.15) 50%, rgba(0,0,0,0.05) 51%, rgba(255,255,255,0.2) 100%);
+    background: var(--title-bar-bg);
     padding: 8px 15px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
     font-weight: bold;
     font-size: 14px;
   }
@@ -85,11 +125,11 @@
   }
 
   .win-btn {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 4px;
     border: 1px solid rgba(255,255,255,0.7);
-    background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.1));
+    background: var(--btn-bg);
     box-shadow: 0 1px 2px rgba(0,0,0,0.3);
     cursor: pointer;
     color: #fff;
@@ -105,21 +145,22 @@
   }
 
   .aero-btn {
-    background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.2) 50%, rgba(0,0,0,0.1) 51%, rgba(255,255,255,0.3) 100%);
-    border: 1px solid rgba(255,255,255,0.75);
+    background: var(--btn-bg);
+    border: 1px solid rgba(255,255,255,0.7);
     border-radius: 6px;
-    padding: 8px 16px;
+    padding: 8px 14px;
     color: #fff;
     font-weight: bold;
     text-shadow: 0 1px 2px rgba(0,0,0,0.6);
     cursor: pointer;
     box-shadow: 0 2px 5px rgba(0,0,0,0.2);
     transition: all 0.2s;
+    font-size: 13px;
   }
 
   .aero-btn:hover {
-    background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(0,210,255,0.4) 50%, rgba(0,150,255,0.4) 51%, rgba(255,255,255,0.5) 100%);
-    box-shadow: 0 0 12px rgba(0, 210, 255, 0.7);
+    box-shadow: 0 0 12px var(--accent);
+    border-color: var(--accent);
   }
 
   .aero-btn.active-mode {
@@ -138,19 +179,19 @@
   }
 
   .aero-input, .aero-select {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.88);
     border: 1px solid rgba(0, 80, 160, 0.5);
     border-radius: 5px;
-    padding: 8px 10px;
+    padding: 7px 10px;
     color: #111;
-    font-size: 14px;
+    font-size: 13px;
     outline: none;
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
   }
 
   .aero-input:focus {
-    border-color: #00d2ff;
-    box-shadow: 0 0 8px rgba(0, 210, 255, 0.8), inset 0 2px 4px rgba(0,0,0,0.1);
+    border-color: var(--accent);
+    box-shadow: 0 0 8px var(--accent), inset 0 2px 4px rgba(0,0,0,0.1);
   }
 
   #auth-screen {
@@ -176,7 +217,7 @@
 
   .auth-tab.active {
     background: rgba(255,255,255,0.25);
-    box-shadow: inset 0 -2px 0 #00d2ff;
+    box-shadow: inset 0 -2px 0 var(--accent);
   }
 
   .auth-body {
@@ -197,7 +238,7 @@
     position: relative;
     z-index: 10;
     width: 100%;
-    max-width: 1120px;
+    max-width: 1240px;
     flex-direction: column;
     gap: 10px;
   }
@@ -215,23 +256,30 @@
     font-size: clamp(28px, 5vw, 44px);
     font-weight: 800;
     letter-spacing: 1.5px;
-    color: rgba(255, 255, 255, 0.45);
-    text-shadow: 0 2px 10px rgba(0, 30, 80, 0.35), 0 0 1px rgba(255, 255, 255, 0.7);
+    color: var(--heading-color);
+    text-shadow: 0 2px 10px rgba(0, 20, 60, 0.35), 0 0 1px rgba(255, 255, 255, 0.65);
     user-select: none;
   }
 
+  .header-right-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .online-pill {
-    background: rgba(255, 255, 255, 0.22);
+    background: var(--glass-bg);
     backdrop-filter: blur(12px) saturate(150%);
     -webkit-backdrop-filter: blur(12px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--glass-border);
     border-radius: 999px;
     padding: 6px 14px;
     font-size: 13px;
     font-weight: bold;
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--text-main);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-    box-shadow: 0 4px 14px rgba(0, 20, 60, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    box-shadow: 0 4px 14px rgba(0, 20, 60, 0.25);
   }
 
   .welcome-banner {
@@ -256,6 +304,90 @@
     gap: 14px;
     align-items: flex-start;
     width: 100%;
+  }
+
+  #left-profile-drawer {
+    width: 265px;
+    flex-shrink: 0;
+  }
+
+  .profile-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255,255,255,0.35);
+  }
+
+  .profile-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    background: rgba(0,0,0,0.15);
+  }
+
+  .profile-tab.active {
+    background: rgba(255,255,255,0.22);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .drawer-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .profile-preview-card {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    padding: 8px;
+  }
+
+  .avatar-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255,255,255,0.8);
+    background: rgba(0, 120, 255, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 17px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .field-label {
+    font-size: 11px;
+    opacity: 0.9;
+    margin-bottom: 3px;
+    display: block;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .friend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
   }
 
   #forum-screen {
@@ -300,7 +432,7 @@
   }
 
   .user-nick-name:hover {
-    color: #7df9ff;
+    color: var(--accent);
   }
 
   .online-dot {
@@ -312,22 +444,43 @@
     flex-shrink: 0;
   }
 
-  .customizer-bar {
-    background: rgba(0, 0, 0, 0.2);
-    padding: 10px 15px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  #settings-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 10, 25, 0.55);
+    backdrop-filter: blur(4px);
+    justify-content: center;
     align-items: center;
-    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding: 16px;
+  }
+
+  #settings-modal.open {
+    display: flex;
+  }
+
+  .settings-window {
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .settings-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
     font-size: 13px;
   }
 
-  .customizer-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+  .settings-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 
   .forum-content {
@@ -341,7 +494,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    background: rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.14);
     padding: 15px;
     border-radius: 10px;
     border: 1px solid rgba(255,255,255,0.35);
@@ -418,8 +571,8 @@
   }
 
   .post-card {
-    background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.15) 100%);
-    border: 1px solid rgba(255,255,255,0.5);
+    background: var(--post-bg);
+    border: 1px solid rgba(255,255,255,0.45);
     border-radius: 8px;
     padding: 12px 15px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
@@ -430,9 +583,8 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    background: linear-gradient(180deg, rgba(0, 210, 255, 0.42) 0%, rgba(255, 255, 255, 0.22) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 0 22px rgba(0, 210, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 22px rgba(0, 210, 255, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.8);
   }
 
   .post-card.half-screen .post-text {
@@ -450,14 +602,42 @@
     gap: 8px;
     font-size: 12px;
     margin-bottom: 6px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid rgba(255,255,255,0.25);
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255,255,255,0.22);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+  }
+
+  .post-author-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .post-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,0.75);
+    background: rgba(0, 120, 255, 0.45);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .post-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .post-author {
     font-weight: bold;
-    color: #fff;
   }
 
   .admin-badge {
@@ -466,7 +646,6 @@
     border-radius: 4px;
     padding: 1px 5px;
     font-size: 10px;
-    margin-left: 6px;
     text-transform: uppercase;
   }
 
@@ -476,7 +655,6 @@
     border-radius: 4px;
     padding: 1px 5px;
     font-size: 10px;
-    margin-left: 6px;
   }
 
   .post-date {
@@ -487,7 +665,7 @@
     font-size: 14px;
     line-height: 1.4;
     word-wrap: break-word;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
   }
 
   #music-widget {
@@ -515,8 +693,7 @@
     border-radius: 5px;
     padding: 6px 10px;
     font-size: 12px;
-    color: #7df9ff;
-    text-shadow: 0 0 5px #00d2ff;
+    color: var(--accent);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -559,11 +736,12 @@
     cursor: pointer;
   }
 
-  @media (max-width: 820px) {
+  @media (max-width: 960px) {
     .forum-layout {
       flex-direction: column;
     }
 
+    #left-profile-drawer,
     #admin-users-sidebar {
       width: 100%;
     }
@@ -574,6 +752,10 @@
       padding: 10px;
       justify-content: flex-start;
       gap: 12px;
+    }
+
+    .settings-grid-2 {
+      grid-template-columns: 1fr;
     }
 
     #music-widget {
@@ -594,16 +776,6 @@
 
     .forum-content {
       padding: 12px;
-    }
-
-    .customizer-bar {
-      padding: 8px 10px;
-      font-size: 12px;
-    }
-
-    .customizer-group .aero-input {
-      width: 100% !important;
-      flex: 1;
     }
 
     .player-controls .aero-btn {
@@ -639,8 +811,12 @@
 
 <div id="forum-wrapper">
   <div class="wall-header-row">
-    <h1 class="glass-title-heading">AeroBoard</h1>
-    <div class="online-pill"><span id="online-label">Онлайн:</span> <span id="online-count">1</span></div>
+    <h1 class="glass-title-heading" id="site-brand-heading">AeroBoard</h1>
+    <div class="header-right-actions">
+      <button class="aero-btn" id="open-settings-btn" onclick="openSettingsModal()">⚙ Настройки</button>
+      <button class="aero-btn" id="lang-btn" onclick="toggleLang()">EN</button>
+      <div class="online-pill"><span id="online-label">Онлайн:</span> <span id="online-count">1</span></div>
+    </div>
   </div>
 
   <div class="welcome-banner" id="welcome-banner">
@@ -649,40 +825,62 @@
   </div>
 
   <div class="forum-layout">
-    <div id="forum-screen" class="aero-window">
+    <aside id="left-profile-drawer" class="aero-window">
       <div class="title-bar">
-        <span>AeroBoard beta 0.01a — <span id="wall-label">Стена</span> (<span id="current-user-display"></span>)</span>
-        <div class="win-controls">
-          <button class="win-btn close" id="logout-btn" onclick="logout()" title="Выйти из аккаунта">✕</button>
-        </div>
+        <span id="left-drawer-title">Профиль</span>
+      </div>
+      <div class="profile-tabs">
+        <div class="profile-tab active" id="ptab-profile" onclick="switchProfileTab('profile')">Профиль</div>
+        <div class="profile-tab" id="ptab-friends" onclick="switchProfileTab('friends')">Друзья (<span id="friends-count">0</span>)</div>
       </div>
 
-      <div class="customizer-bar">
-        <div class="customizer-group">
-          <label id="bg-label">Фон:</label>
-          <select id="bg-preset" class="aero-select" onchange="changeBgPreset()">
-            <option value="linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc)">Frutiger Blue</option>
-            <option value="linear-gradient(135deg, #11998e, #38ef7d)">Aero Green</option>
-            <option value="linear-gradient(135deg, #ff512f, #dd2476)">Sunset Glass</option>
-            <option value="linear-gradient(135deg, #0f2027, #203a43, #2c5364)">Deep Ocean</option>
-          </select>
+      <div class="drawer-body" id="profile-tab-content">
+        <div class="profile-preview-card">
+          <div class="avatar-circle" id="profile-preview-avatar">?</div>
+          <div style="min-width:0;flex:1;">
+            <div id="profile-preview-name" style="font-weight:bold;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+            <div id="profile-preview-mood" style="font-size:11px;opacity:0.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+          </div>
         </div>
-        <div class="customizer-group">
-          <input type="text" id="custom-bg-url" class="aero-input" placeholder="URL картинки фона..." style="padding: 5px 8px; width: 170px;">
-          <button class="aero-btn" style="padding: 5px 10px;" onclick="setCustomBg()">OK</button>
+
+        <div>
+          <label class="field-label" id="avatar-url-label">Аватарка (URL картинки)</label>
+          <input type="text" id="profile-avatar-input" class="aero-input" style="width:100%;" placeholder="https://...">
         </div>
-        <div class="customizer-group">
-          <label id="particles-label">Частицы:</label>
-          <select id="particle-type" class="aero-select" onchange="changeParticleType()">
-            <option value="bubbles" id="opt-bubbles">Пузыри</option>
-            <option value="snow" id="opt-snow">Снег</option>
-            <option value="matrix" id="opt-matrix">Матрица</option>
-            <option value="stars" id="opt-stars">Искры</option>
-            <option value="none" id="opt-none">Выкл</option>
-          </select>
+
+        <div>
+          <label class="field-label" id="nick-color-label">Цвет никнейма на стене</label>
+          <input type="color" id="profile-color-input" value="#ffffff" style="width:100%;height:30px;border:none;border-radius:5px;cursor:pointer;background:transparent;">
         </div>
-        <div class="customizer-group">
-          <button class="aero-btn" id="lang-btn" style="padding: 5px 10px;" onclick="toggleLang()">EN</button>
+
+        <div>
+          <label class="field-label" id="mood-label">Настроение / статус</label>
+          <input type="text" id="profile-mood-input" class="aero-input" style="width:100%;" maxlength="40" placeholder="В сети...">
+        </div>
+
+        <div>
+          <label class="field-label" id="bio-label">Описание</label>
+          <textarea id="profile-bio-input" class="aero-input" style="width:100%;min-height:60px;resize:vertical;" maxlength="140" placeholder="О себе..."></textarea>
+        </div>
+
+        <button class="aero-btn" id="save-profile-btn" onclick="saveProfileSettings()">Сохранить профиль</button>
+        <span id="profile-saved-msg" style="font-size:11px;color:#a8ffbf;display:none;"></span>
+      </div>
+
+      <div class="drawer-body" id="friends-tab-content" style="display:none;">
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="add-friend-input" class="aero-input" style="flex:1;min-width:0;padding:6px 8px;font-size:12px;" placeholder="Ник друга..." maxlength="20">
+          <button class="aero-btn" style="padding:6px 10px;" id="add-friend-btn" onclick="addFriend()">+</button>
+        </div>
+        <div id="friends-list" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;"></div>
+      </div>
+    </aside>
+
+    <div id="forum-screen" class="aero-window">
+      <div class="title-bar">
+        <span>AeroBoard beta 0.2 — <span id="wall-label">Стена</span> (<span id="current-user-display"></span>)</span>
+        <div class="win-controls">
+          <button class="win-btn close" id="logout-btn" onclick="logout()" title="Выйти из аккаунта">✕</button>
         </div>
       </div>
 
@@ -715,6 +913,77 @@
       </div>
       <div class="sidebar-body" id="admin-users-list"></div>
     </aside>
+  </div>
+</div>
+
+<div id="settings-modal" onclick="if(event.target===this)closeSettingsModal()">
+  <div class="aero-window settings-window">
+    <div class="title-bar">
+      <span id="settings-modal-title">Настройки AeroBoard</span>
+      <div class="win-controls">
+        <button class="win-btn close" onclick="closeSettingsModal()">✕</button>
+      </div>
+    </div>
+    <div class="settings-body">
+      <div>
+        <label class="field-label" id="global-theme-label">Глобальная тема (меняет заголовок, окна и посты)</label>
+        <select id="global-theme-select" class="aero-select" style="width:100%;" onchange="changeGlobalTheme()">
+          <option value="aero">Frutiger Aero (AeroBoard)</option>
+          <option value="acid">Acid Terminal (AcidBoard)</option>
+          <option value="crimson">Crimson Glass (CrimsonBoard)</option>
+          <option value="ocean">Deep Ocean (OceanBoard)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" id="bg-label">Фон</label>
+        <select id="bg-preset" class="aero-select" style="width:100%;" onchange="changeBgPreset()">
+          <option value="linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc)">Frutiger Blue</option>
+          <option value="linear-gradient(135deg, #11998e, #38ef7d)">Aero Green</option>
+          <option value="linear-gradient(135deg, #ff512f, #dd2476)">Sunset Glass</option>
+          <option value="linear-gradient(135deg, #0f2027, #203a43, #2c5364)">Deep Ocean</option>
+          <option value="radial-gradient(circle at top, #183a1d, #071008)">Acid Night</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" id="custom-bg-label">Свой фон по ссылке (URL)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="custom-bg-url" class="aero-input" style="flex:1;min-width:0;" placeholder="https://...">
+          <button class="aero-btn" onclick="setCustomBg()">OK</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" id="particles-label">Частицы</label>
+        <select id="particle-type" class="aero-select" style="width:100%;" onchange="changeParticleType()">
+          <option value="bubbles" id="opt-bubbles">Пузыри</option>
+          <option value="snow" id="opt-snow">Снег</option>
+          <option value="matrix" id="opt-matrix">Матрица</option>
+          <option value="stars" id="opt-stars">Искры</option>
+          <option value="none" id="opt-none">Выкл</option>
+        </select>
+      </div>
+
+      <div class="settings-grid-2">
+        <div>
+          <label class="field-label" id="particle-density-label">Число частиц</label>
+          <select id="particle-density" class="aero-select" style="width:100%;" onchange="changeParticleDensity()">
+            <option value="low" id="opt-dens-low">Мало (1x)</option>
+            <option value="medium" id="opt-dens-med">Средне (2x)</option>
+            <option value="high" id="opt-dens-high">Много (3x)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" id="particle-speed-label">Скорость частиц</label>
+          <select id="particle-speed" class="aero-select" style="width:100%;" onchange="changeParticleSpeed()">
+            <option value="slow" id="opt-spd-slow">Медленно</option>
+            <option value="normal" id="opt-spd-norm">Нормально</option>
+            <option value="fast" id="opt-spd-fast">Быстро</option>
+          </select>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -751,9 +1020,59 @@
   const MAX_POSTS = 30;
   const ONLINE_TIMEOUT_MS = 30000;
 
+  const GLOBAL_THEMES = {
+    aero: {
+      cssClass: '',
+      heading: 'AeroBoard',
+      defaultBg: 'linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc)'
+    },
+    acid: {
+      cssClass: 'theme-acid',
+      heading: 'AcidBoard',
+      defaultBg: 'radial-gradient(circle at top, #183a1d, #071008)'
+    },
+    crimson: {
+      cssClass: 'theme-crimson',
+      heading: 'CrimsonBoard',
+      defaultBg: 'linear-gradient(135deg, #590d22, #a4133c, #ff758f)'
+    },
+    ocean: {
+      cssClass: 'theme-ocean',
+      heading: 'OceanBoard',
+      defaultBg: 'linear-gradient(135deg, #03045e, #0077b6, #00b4d8)'
+    }
+  };
+
   const I18N = {
     ru: {
       langBtn: 'EN',
+      openSettings: '⚙ Настройки',
+      settingsTitle: 'Настройки AeroBoard beta 0.2',
+      globalThemeLabel: 'Глобальная тема (меняет заголовок, окна и посты)',
+      bgLabel: 'Фон',
+      customBgLabel: 'Свой фон по ссылке (URL)',
+      particlesLabel: 'Частицы',
+      particleDensityLabel: 'Число частиц',
+      particleSpeedLabel: 'Скорость частиц',
+      optDensLow: 'Мало (1x)',
+      optDensMed: 'Средне (2x)',
+      optDensHigh: 'Много (3x)',
+      optSpdSlow: 'Медленно',
+      optSpdNorm: 'Нормально',
+      optSpdFast: 'Быстро',
+      leftDrawerTitle: 'Профиль',
+      tabProfile: 'Профиль',
+      tabFriends: 'Друзья',
+      avatarUrlLabel: 'Аватарка (URL картинки)',
+      nickColorLabel: 'Цвет никнейма на стене',
+      moodLabel: 'Настроение / статус',
+      bioLabel: 'Описание',
+      saveProfile: 'Сохранить профиль',
+      profileSaved: 'Сохранено!',
+      friendPlaceholder: 'Ник друга...',
+      addFriendTitle: 'Добавить в друзья',
+      removeFriendTitle: 'Удалить из друзей',
+      noFriends: 'Друзей пока нет',
       authTitle: 'AeroBoard — Авторизация',
       tabLogin: 'Вход',
       tabRegister: 'Регистрация',
@@ -772,9 +1091,7 @@
       wallLabel: 'Стена',
       onlineLabel: 'Онлайн:',
       logoutTitle: 'Выйти из аккаунта',
-      bgLabel: 'Фон:',
       customBgPlaceholder: 'URL картинки фона...',
-      particlesLabel: 'Частицы:',
       optBubbles: 'Пузыри',
       optSnow: 'Снег',
       optMatrix: 'Матрица',
@@ -807,6 +1124,33 @@
     },
     en: {
       langBtn: 'RU',
+      openSettings: '⚙ Settings',
+      settingsTitle: 'AeroBoard beta 0.2 Settings',
+      globalThemeLabel: 'Global theme (changes title, windows & posts)',
+      bgLabel: 'Background',
+      customBgLabel: 'Custom background image URL',
+      particlesLabel: 'Particles',
+      particleDensityLabel: 'Particle count',
+      particleSpeedLabel: 'Particle speed',
+      optDensLow: 'Low (1x)',
+      optDensMed: 'Medium (2x)',
+      optDensHigh: 'High (3x)',
+      optSpdSlow: 'Slow',
+      optSpdNorm: 'Normal',
+      optSpdFast: 'Fast',
+      leftDrawerTitle: 'Profile',
+      tabProfile: 'Profile',
+      tabFriends: 'Friends',
+      avatarUrlLabel: 'Avatar (Image URL)',
+      nickColorLabel: 'Nickname color on wall',
+      moodLabel: 'Mood / status',
+      bioLabel: 'Bio',
+      saveProfile: 'Save profile',
+      profileSaved: 'Saved!',
+      friendPlaceholder: 'Friend nickname...',
+      addFriendTitle: 'Add friend',
+      removeFriendTitle: 'Remove friend',
+      noFriends: 'No friends yet',
       authTitle: 'AeroBoard — Sign In',
       tabLogin: 'Login',
       tabRegister: 'Register',
@@ -825,9 +1169,7 @@
       wallLabel: 'Wall',
       onlineLabel: 'Online:',
       logoutTitle: 'Log out',
-      bgLabel: 'Theme:',
       customBgPlaceholder: 'Background image URL...',
-      particlesLabel: 'Particles:',
       optBubbles: 'Bubbles',
       optSnow: 'Snow',
       optMatrix: 'Matrix',
@@ -868,10 +1210,68 @@
     return typeof val === 'function' ? val(...args) : val;
   }
 
+  let currentGlobalTheme = localStorage.getItem('aero_global_theme') || 'aero';
+  if (!GLOBAL_THEMES[currentGlobalTheme]) currentGlobalTheme = 'aero';
+
+  function applyGlobalTheme() {
+    const cfg = GLOBAL_THEMES[currentGlobalTheme] || GLOBAL_THEMES.aero;
+    document.body.classList.remove('theme-acid', 'theme-crimson', 'theme-ocean');
+    if (cfg.cssClass) document.body.classList.add(cfg.cssClass);
+    document.getElementById('site-brand-heading').textContent = cfg.heading;
+    const select = document.getElementById('global-theme-select');
+    if (select) select.value = currentGlobalTheme;
+  }
+
+  function changeGlobalTheme() {
+    currentGlobalTheme = document.getElementById('global-theme-select').value;
+    localStorage.setItem('aero_global_theme', currentGlobalTheme);
+    applyGlobalTheme();
+    const cfg = GLOBAL_THEMES[currentGlobalTheme];
+    if (cfg && !localStorage.getItem('aero_bg_custom_url')) {
+      document.body.style.background = cfg.defaultBg;
+      document.body.style.backgroundAttachment = 'fixed';
+      localStorage.setItem('aero_bg', cfg.defaultBg);
+      const matching = Array.from(bgSelect.options).find(o => o.value === cfg.defaultBg);
+      if (matching) bgSelect.value = matching.value;
+    }
+  }
+
+  function openSettingsModal() {
+    document.getElementById('settings-modal').classList.add('open');
+  }
+
+  function closeSettingsModal() {
+    document.getElementById('settings-modal').classList.remove('open');
+  }
+
   function applyLanguage() {
     document.documentElement.lang = currentLang;
     document.getElementById('auth-lang-btn').textContent = t('langBtn');
     document.getElementById('lang-btn').textContent = t('langBtn');
+    document.getElementById('open-settings-btn').textContent = t('openSettings');
+    document.getElementById('settings-modal-title').textContent = t('settingsTitle');
+    document.getElementById('global-theme-label').textContent = t('globalThemeLabel');
+    document.getElementById('bg-label').textContent = t('bgLabel');
+    document.getElementById('custom-bg-label').textContent = t('customBgLabel');
+    document.getElementById('particles-label').textContent = t('particlesLabel');
+    document.getElementById('particle-density-label').textContent = t('particleDensityLabel');
+    document.getElementById('particle-speed-label').textContent = t('particleSpeedLabel');
+    document.getElementById('opt-dens-low').textContent = t('optDensLow');
+    document.getElementById('opt-dens-med').textContent = t('optDensMed');
+    document.getElementById('opt-dens-high').textContent = t('optDensHigh');
+    document.getElementById('opt-spd-slow').textContent = t('optSpdSlow');
+    document.getElementById('opt-spd-norm').textContent = t('optSpdNorm');
+    document.getElementById('opt-spd-fast').textContent = t('optSpdFast');
+    document.getElementById('left-drawer-title').textContent = t('leftDrawerTitle');
+    document.getElementById('ptab-profile').textContent = t('tabProfile');
+    document.getElementById('ptab-friends').firstChild.textContent = t('tabFriends') + ' ';
+    document.getElementById('avatar-url-label').textContent = t('avatarUrlLabel');
+    document.getElementById('nick-color-label').textContent = t('nickColorLabel');
+    document.getElementById('mood-label').textContent = t('moodLabel');
+    document.getElementById('bio-label').textContent = t('bioLabel');
+    document.getElementById('save-profile-btn').textContent = t('saveProfile');
+    document.getElementById('add-friend-input').placeholder = t('friendPlaceholder');
+    document.getElementById('add-friend-btn').title = t('addFriendTitle');
     document.getElementById('auth-title-text').textContent = t('authTitle');
     document.getElementById('tab-login').textContent = t('tabLogin');
     document.getElementById('tab-register').textContent = t('tabRegister');
@@ -883,9 +1283,7 @@
     document.getElementById('wall-label').textContent = t('wallLabel');
     document.getElementById('online-label').textContent = t('onlineLabel');
     document.getElementById('logout-btn').title = t('logoutTitle');
-    document.getElementById('bg-label').textContent = t('bgLabel');
     document.getElementById('custom-bg-url').placeholder = t('customBgPlaceholder');
-    document.getElementById('particles-label').textContent = t('particlesLabel');
     document.getElementById('opt-bubbles').textContent = t('optBubbles');
     document.getElementById('opt-snow').textContent = t('optSnow');
     document.getElementById('opt-matrix').textContent = t('optMatrix');
@@ -919,6 +1317,7 @@
     if (currentUser) {
       renderPosts();
       renderAdminUsersSidebar();
+      renderFriendsList();
     }
   }
 
@@ -938,9 +1337,168 @@
 
   let posts = [];
   let knownUsers = [];
+  let usersProfilesMap = {};
   let onlineUsernames = new Set();
+  let friendsList = [];
   let pollInterval = null;
   let presenceInterval = null;
+
+  function getDefaultProfile(username) {
+    return {
+      avatar: '',
+      nickColor: '#ffffff',
+      mood: 'Frutiger 2011',
+      bio: ''
+    };
+  }
+
+  function getUserProfile(username) {
+    const key = String(username || '').toLowerCase();
+    const localSaved = JSON.parse(localStorage.getItem(`aero_profile_${key}`) || 'null');
+    const remoteSaved = usersProfilesMap[key] || {};
+    return {
+      ...getDefaultProfile(username),
+      ...remoteSaved,
+      ...(localSaved || {})
+    };
+  }
+
+  function renderAvatarInto(el, avatarUrl, username) {
+    const cleanUrl = String(avatarUrl || '').trim();
+    const initial = (String(username || '?')[0] || '?').toUpperCase();
+    if (cleanUrl && /^https?:\/\//i.test(cleanUrl)) {
+      el.innerHTML = `<img src="${escapeHtml(cleanUrl)}" alt="" onerror="this.parentElement.textContent='${escapeHtml(initial)}'">`;
+    } else {
+      el.textContent = initial;
+    }
+  }
+
+  function syncProfileUI() {
+    if (!currentUser) return;
+    const p = getUserProfile(currentUser.username);
+    document.getElementById('profile-avatar-input').value = p.avatar || '';
+    document.getElementById('profile-color-input').value = p.nickColor || '#ffffff';
+    document.getElementById('profile-mood-input').value = p.mood || '';
+    document.getElementById('profile-bio-input').value = p.bio || '';
+
+    const nameEl = document.getElementById('profile-preview-name');
+    nameEl.textContent = currentUser.username;
+    nameEl.style.color = p.nickColor || '#ffffff';
+    document.getElementById('profile-preview-mood').textContent = p.mood || '';
+    renderAvatarInto(document.getElementById('profile-preview-avatar'), p.avatar, currentUser.username);
+  }
+
+  async function saveProfileSettings() {
+    if (!currentUser) return;
+    const key = currentUser.username.toLowerCase();
+    const profileData = {
+      avatar: document.getElementById('profile-avatar-input').value.trim(),
+      nickColor: document.getElementById('profile-color-input').value || '#ffffff',
+      mood: document.getElementById('profile-mood-input').value.trim(),
+      bio: document.getElementById('profile-bio-input').value.trim()
+    };
+    localStorage.setItem(`aero_profile_${key}`, JSON.stringify(profileData));
+    usersProfilesMap[key] = profileData;
+
+    const safeKey = encodeURIComponent(currentUser.username.replace(/[.#$[\]]/g, '_'));
+    try {
+      const existing = await dbGet(`users/${safeKey}`);
+      if (existing) {
+        await dbPut(`users/${safeKey}`, { ...existing, profile: profileData });
+      }
+    } catch (e) {
+      console.error(e);
+    }
+
+    syncProfileUI();
+    renderPosts();
+    const msg = document.getElementById('profile-saved-msg');
+    msg.textContent = t('profileSaved');
+    msg.style.display = 'inline';
+    setTimeout(() => { msg.style.display = 'none'; }, 2000);
+  }
+
+  function switchProfileTab(tab) {
+    const pTab = document.getElementById('ptab-profile');
+    const fTab = document.getElementById('ptab-friends');
+    const pBody = document.getElementById('profile-tab-content');
+    const fBody = document.getElementById('friends-tab-content');
+    if (tab === 'profile') {
+      pTab.classList.add('active');
+      fTab.classList.remove('active');
+      pBody.style.display = 'flex';
+      fBody.style.display = 'none';
+    } else {
+      fTab.classList.add('active');
+      pTab.classList.remove('active');
+      fBody.style.display = 'flex';
+      pBody.style.display = 'none';
+      renderFriendsList();
+    }
+  }
+
+  function loadFriends() {
+    if (!currentUser) {
+      friendsList = [];
+      return;
+    }
+    const key = `aero_friends_${currentUser.username.toLowerCase()}`;
+    friendsList = JSON.parse(localStorage.getItem(key) || '[]');
+    document.getElementById('friends-count').textContent = String(friendsList.length);
+  }
+
+  function saveFriends() {
+    if (!currentUser) return;
+    const key = `aero_friends_${currentUser.username.toLowerCase()}`;
+    localStorage.setItem(key, JSON.stringify(friendsList));
+    document.getElementById('friends-count').textContent = String(friendsList.length);
+  }
+
+  function addFriend(nickOverride) {
+    if (!currentUser) return;
+    const input = document.getElementById('add-friend-input');
+    const nick = String(nickOverride ?? input.value).trim();
+    if (!nick || nick.toLowerCase() === currentUser.username.toLowerCase()) return;
+    if (!friendsList.some(f => f.toLowerCase() === nick.toLowerCase())) {
+      friendsList.push(nick);
+      saveFriends();
+    }
+    if (!nickOverride) input.value = '';
+    renderFriendsList();
+  }
+
+  function removeFriend(nick) {
+    friendsList = friendsList.filter(f => f.toLowerCase() !== nick.toLowerCase());
+    saveFriends();
+    renderFriendsList();
+  }
+
+  function renderFriendsList() {
+    const listEl = document.getElementById('friends-list');
+    document.getElementById('friends-count').textContent = String(friendsList.length);
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    if (!friendsList.length) {
+      listEl.innerHTML = `<div class="friend-row">${escapeHtml(t('noFriends'))}</div>`;
+      return;
+    }
+
+    friendsList.forEach(nick => {
+      const isOnline = onlineUsernames.has(nick);
+      const prof = getUserProfile(nick);
+      const row = document.createElement('div');
+      row.className = 'friend-row';
+      row.innerHTML = `
+        <span style="display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer;" onclick="filterByUser('${escapeHtml(nick)}')">
+          ${isOnline ? '<span class="online-dot"></span>' : ''}
+          <span style="font-weight:bold;color:${escapeHtml(prof.nickColor || '#fff')};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(nick)}</span>
+        </span>
+        <button class="aero-btn danger" style="padding:2px 6px;" onclick="removeFriend('${escapeHtml(nick)}')" title="${escapeHtml(t('removeFriendTitle'))}">✕</button>
+      `;
+      listEl.appendChild(row);
+    });
+  }
 
   const blockedWordsPatterns = [
     /\bc[\s._-]*p\b/i,
@@ -1049,12 +1607,14 @@
 
     combined.forEach(nick => {
       const isOnline = onlineUsernames.has(nick);
+      const isFriend = friendsList.some(f => f.toLowerCase() === nick.toLowerCase());
       const row = document.createElement('div');
       row.className = 'user-nick-item';
       row.innerHTML = `
         <span class="user-nick-name" onclick="mentionUser('${escapeHtml(nick)}')" title="Вставить @ник">${escapeHtml(nick)}</span>
         <span style="display:flex;align-items:center;gap:4px;">
           ${isOnline ? '<span class="online-dot" title="Online"></span>' : ''}
+          <button class="aero-btn" style="padding:2px 6px;font-size:10px;" onclick="addFriend('${escapeHtml(nick)}')" title="${escapeHtml(t('addFriendTitle'))}">${isFriend ? '★' : '+'}</button>
           <button class="aero-btn" style="padding:2px 6px;font-size:10px;" onclick="filterByUser('${escapeHtml(nick)}')" title="Фильтр по автору">🔍</button>
         </span>
       `;
@@ -1076,21 +1636,28 @@
   }
 
   async function loadUsersList() {
-    if (!currentUser || !currentUser.isAdmin) return;
+    if (!currentUser) return;
     try {
       const rawUsers = await dbGet('users');
       const set = new Set();
       if (rawUsers && typeof rawUsers === 'object') {
         Object.entries(rawUsers).forEach(([key, val]) => {
           const name = (val && val.username) ? val.username : decodeURIComponent(key);
-          if (name) set.add(name);
+          if (name) {
+            set.add(name);
+            if (val && val.profile) {
+              usersProfilesMap[name.toLowerCase()] = val.profile;
+            }
+          }
         });
       }
       posts.forEach(p => {
         if (p.author) set.add(p.author);
       });
       knownUsers = Array.from(set);
-      renderAdminUsersSidebar();
+      if (currentUser.isAdmin) renderAdminUsersSidebar();
+      renderFriendsList();
+      renderPosts();
     } catch (e) {
       console.error(e);
     }
@@ -1124,7 +1691,8 @@
       onlineUsernames = activeSet;
       const el = document.getElementById('online-count');
       if (el) el.textContent = String(Math.max(1, activeCount));
-      renderAdminUsersSidebar();
+      if (currentUser.isAdmin) renderAdminUsersSidebar();
+      renderFriendsList();
     } catch (e) {
       console.error(e);
     }
@@ -1232,6 +1800,8 @@
       document.getElementById('auth-screen').style.display = 'none';
       document.getElementById('forum-wrapper').style.display = 'flex';
       maybeShowWelcomeOnce(currentUser.username);
+      loadFriends();
+      syncProfileUI();
       const userLabel = currentUser.isAdmin ? `${currentUser.username} [ADMIN]` : currentUser.username;
       document.getElementById('current-user-display').textContent = userLabel;
       document.getElementById('clear-chat-btn').style.display = currentUser.isAdmin ? 'inline-block' : 'none';
@@ -1240,6 +1810,7 @@
         document.getElementById('half-screen-checkbox').checked = false;
       }
       renderAdminUsersSidebar();
+      renderFriendsList();
       startPresenceLoop();
       loadPostsFromDb();
       loadUsersList();
@@ -1254,6 +1825,7 @@
       document.getElementById('forum-wrapper').style.display = 'none';
       document.getElementById('admin-users-sidebar').style.display = 'none';
       document.getElementById('welcome-banner').style.display = 'none';
+      closeSettingsModal();
       document.getElementById('login-input').value = '';
       document.getElementById('password-input').value = '';
       stopPresenceLoop();
@@ -1330,6 +1902,7 @@
 
     filtered.forEach(p => {
       const disp = getDisplayedAuthor(p);
+      const prof = disp.isAnonForRecipient ? { avatar: '', nickColor: '#ffffff' } : getUserProfile(p.author);
       const card = document.createElement('div');
       card.className = p.halfScreen ? 'post-card half-screen' : 'post-card';
       const badge = (p.isAdmin && !disp.isAnonForRecipient) ? '<span class="admin-badge">Admin</span>' : '';
@@ -1340,10 +1913,17 @@
         ? `<button class="aero-btn danger" onclick="deletePost('${p.id}')">${t('deletePost')}</button>`
         : '';
 
+      const cleanAv = String(prof.avatar || '').trim();
+      const initial = (String(disp.name || '?')[0] || '?').toUpperCase();
+      const avatarHtml = (cleanAv && /^https?:\/\//i.test(cleanAv))
+        ? `<span class="post-avatar"><img src="${escapeHtml(cleanAv)}" alt="" onerror="this.parentElement.textContent='${escapeHtml(initial)}'"></span>`
+        : `<span class="post-avatar">${escapeHtml(initial)}</span>`;
+
       card.innerHTML = `
         <div class="post-header">
-          <div>
-            <span class="post-author">${escapeHtml(disp.name)}</span>${badge}${pingInfo}
+          <div class="post-author-wrap">
+            ${avatarHtml}
+            <span class="post-author" style="color:${escapeHtml(prof.nickColor || '#ffffff')};">${escapeHtml(disp.name)}</span>${badge}${pingInfo}
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
             <span class="post-date">${escapeHtml(p.date || '')}</span>
@@ -1453,13 +2033,12 @@
         const presetOpt = Array.from(bgSelect.options).find(opt => opt.value === savedPreset);
         if (presetOpt) bgSelect.value = presetOpt.value;
       }
-    } else if (savedPreset) {
-      const presetOpt = Array.from(bgSelect.options).find(opt => opt.value === savedPreset);
-      if (presetOpt) {
-        bgSelect.value = presetOpt.value;
-        document.body.style.background = presetOpt.value;
-        document.body.style.backgroundAttachment = 'fixed';
-      }
+    } else {
+      const themeDefault = (GLOBAL_THEMES[currentGlobalTheme] || GLOBAL_THEMES.aero).defaultBg;
+      document.body.style.background = themeDefault;
+      document.body.style.backgroundAttachment = 'fixed';
+      const matching = Array.from(bgSelect.options).find(opt => opt.value === themeDefault);
+      if (matching) bgSelect.value = matching.value;
     }
   }
 
@@ -1482,17 +2061,41 @@
     localStorage.setItem('aero_bg_custom_url', url);
   }
 
+  applyGlobalTheme();
   applyBackgroundState();
 
   const canvas = document.getElementById('particle-canvas');
   const ctx = canvas.getContext('2d');
   const particleSelect = document.getElementById('particle-type');
+  const densitySelect = document.getElementById('particle-density');
+  const speedSelect = document.getElementById('particle-speed');
+
   let particles = [];
   let particleType = localStorage.getItem('aero_particles');
   if (!particleType || !Array.from(particleSelect.options).some(o => o.value === particleType)) {
     particleType = 'bubbles';
   }
   particleSelect.value = particleType;
+
+  let particleDensity = localStorage.getItem('aero_particle_density') || 'low';
+  if (!['low', 'medium', 'high'].includes(particleDensity)) particleDensity = 'low';
+  densitySelect.value = particleDensity;
+
+  let particleSpeed = localStorage.getItem('aero_particle_speed') || 'normal';
+  if (!['slow', 'normal', 'fast'].includes(particleSpeed)) particleSpeed = 'normal';
+  speedSelect.value = particleSpeed;
+
+  function getDensityCount() {
+    if (particleDensity === 'high') return 180;
+    if (particleDensity === 'medium') return 120;
+    return 60;
+  }
+
+  function getSpeedMultiplier() {
+    if (particleSpeed === 'fast') return 2.2;
+    if (particleSpeed === 'slow') return 0.45;
+    return 1;
+  }
 
   function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -1504,14 +2107,14 @@
   function initParticles() {
     particles = [];
     if (particleType === 'none') return;
-    const count = 60;
+    const count = getDensityCount();
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         size: Math.random() * 6 + 3,
-        speedY: Math.random() * 2 + 0.8,
-        speedX: (Math.random() - 0.5) * 0.8,
+        baseSpeedY: Math.random() * 2 + 0.8,
+        baseSpeedX: (Math.random() - 0.5) * 0.8,
         char: String.fromCharCode(0x30A0 + Math.random() * 96)
       });
     }
@@ -1523,12 +2126,24 @@
     initParticles();
   }
 
+  function changeParticleDensity() {
+    particleDensity = densitySelect.value;
+    localStorage.setItem('aero_particle_density', particleDensity);
+    initParticles();
+  }
+
+  function changeParticleSpeed() {
+    particleSpeed = speedSelect.value;
+    localStorage.setItem('aero_particle_speed', particleSpeed);
+  }
+
   function animateParticles() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (particleType !== 'none') {
+      const mult = getSpeedMultiplier();
       particles.forEach(p => {
-        p.y += p.speedY;
-        p.x += p.speedX;
+        p.y += p.baseSpeedY * mult;
+        p.x += p.baseSpeedX * mult;
         if (p.y > canvas.height) {
           p.y = -10;
           p.x = Math.random() * canvas.width;
